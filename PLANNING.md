@@ -1,0 +1,8 @@
+# Planning
+
+| Case | Date de publication | Sujet | Statut |
+|---|---|---|---|
+| 1 | 2 déc. 23h | Le bureau de poste du Père Noël (Libourne) | publiée |
+| 2 | 3 déc. 12h | Le Père Noël en rouge avant Coca-Cola | à produire (validée) |
+| 3 | 3 déc. 18h | Les yeux des rennes changent de couleur | programmée |
+| 4 | 4 déc. 18h | Les rennes du Père Noël sont des femelles | à produire (validée) |
