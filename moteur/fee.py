@@ -368,6 +368,7 @@ def render(cfg, out):
         # ---------------- camera + grade
         zoom = 1.0 + .045 * smooth(((t - (0 if t < T_OPEN else T_OPEN if t < T_Q else T_Q)) / 6.0))
         img = np.clip(fr, 0, 1)
+        if cfg.get("post"): img = cfg["post"](img, t)
         g = grain[fi % 6]
         img = np.clip(img + np.repeat(np.repeat(g, 2, 0), 2, 1), 0, 1)
         pil = Image.fromarray((img * 255).astype(np.uint8))
