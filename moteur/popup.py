@@ -235,8 +235,8 @@ def render(sc, out):
             al = smooth(t / .3) * (1 - smooth((t - hk) / .5))
             s = .92 + .08 * eob(t / .5)
             im = TXT["hook"]; im2 = im.resize((int(im.width * s), int(im.height * s)), Image.BILINEAR)
-            over(fr, im2, W / 2, 560, al)
-            over(fr, TXT["case"], W / 2, 330, al)
+            over(fr, im2, W / 2, sc.get("hook_y", 560), al)
+            over(fr, TXT["case"], W / 2, sc.get("case_y", 330), al)
         # livre
         bk = eob((t - .2) / .6)
         page1 = t < T["flip"]
@@ -270,7 +270,7 @@ def render(sc, out):
             if t > y1:
                 k = eob((t - y1) / .45)
                 im = TXT["1931"]; im2 = im.resize((max(4, int(im.width * k)), max(4, int(im.height * k))), Image.BILINEAR)
-                over(fr, im2, W / 2, 860, min(1, (t - y1) / .2) * out_k)
+                over(fr, im2, W / 2, sc.get("y1931_y", 860), min(1, (t - y1) / .2) * out_k)
         # page 2 : question
         if t > fl:
             lt = t - fl
@@ -312,7 +312,7 @@ def render(sc, out):
             al = smooth((b - t) / .3)
             lines, cur, n = [], [], 0
             for it in items:
-                if n + len(it[0]) > 18 and cur: lines.append(cur); cur, n = [], 0
+                if n + len(it[0]) > 22 and cur: lines.append(cur); cur, n = [], 0
                 cur.append(it); n += len(it[0]) + 1
             if cur: lines.append(cur)
             y = (yy_ or sc.get("story_y", 1010)) - (len(lines) - 1) * 56
@@ -403,6 +403,23 @@ CASE2 = dict(
            (12.8, 17.3, "Tes cadeaux, tu les ouvres quand ? Dis-le en commentaire", 640)],
     story_y=600,
 )
+
+def make_voiced(sc, voice, offset, out):
+    render(sc, out + "_v.mp4"); music(sc, out + "_m.wav")
+    ms = int(offset * 1000)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", out + "_v.mp4", "-i", out + "_m.wav", "-i", voice, "-filter_complex",
+                    f"[2:a]aresample=44100,adelay={ms}:all=1,highpass=f=80,volume=1.5,pan=stereo|c0=c0|c1=c0,asplit=2[vsc][vmix];"
+                    "[1:a]volume=0.5[m];[m][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck];"
+                    "[duck][vmix]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", out + ".mp4"], check=True)
+
+
+def voiced_case(sc, marks, offset=0.4, tail=1.6):
+    """recale les textes du cas sur les phrases de la voix (marks = [[texte, debut, fin], ...])."""
+    sc = dict(sc)
+    sc["dur"] = offset + marks[-1][2] + tail
+    return sc
+
 
 if __name__ == "__main__":
     make(CASE2, "case2_popup")
