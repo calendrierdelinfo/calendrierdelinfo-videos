@@ -3,7 +3,11 @@ from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 torch.set_num_threads(2)
 m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
 text, ref, out = sys.argv[1], sys.argv[2], sys.argv[3]
-parts = [p.strip() for p in re.split(r'(?<=[.!?…])\s+', text) if p.strip()]
+raw = [p.strip() for p in re.split(r'(?<=[.!?])\s+', text) if p.strip()]
+parts = []
+for p in raw:
+    if parts and len(parts[-1]) < 20: parts[-1] += ' ' + p
+    else: parts.append(p)
 segs = []; marks = []; t = 0.0
 for p in parts:
     w = m.generate(p, language_id="fr", audio_prompt_path=ref, exaggeration=0.65, cfg_weight=0.45, temperature=0.75)
