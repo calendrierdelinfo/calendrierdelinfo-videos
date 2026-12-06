@@ -199,7 +199,7 @@ def render(sc, words, out):
         at = t - T["att"]
         if -0.2 < at < 1.0 and t < T["pere"] + .3:
             kk = 1 + .45 * math.exp(-max(at, 0) * 9); al = smooth((at + .1) / .12) * (1 - smooth((t - T["pere"]) / .25))
-            shake = 14 * math.exp(-max(at, 0) * 7) * math.sin(at * 60)
+            shake = 0.0
             pop(ATT, W / 2 + shake, 700, kk, al)
         # --- livre
         opn = smooth((t - T["pere"] + .1) / .4)
@@ -219,7 +219,7 @@ def render(sc, words, out):
             rise(mid_l, W / 2 + par * .6, base, kM)
             rise(near, W / 2 + par, base + 80, kN)
             sk = eob((t - p0 - .35) / .45) * ok
-            sx = 330 + (t - p0) * 14; bob = abs(math.sin(t * 4)) * 8
+            sx = 330 + (t - p0) * 14; bob = abs(math.sin(t * 3)) * 3
             # le Père Noël se fait plus discret quand la frise occupe la scène
             sk *= 1 - smooth((t - T['rond'] + .3) / .3) * (1 - smooth((t - T['toi']) / .2))
             rise(SANTA, sx, base + 30 - bob, sk)
@@ -236,7 +236,7 @@ def render(sc, words, out):
             st_ = t - T["inv"]
             if st_ > 0 and t < T["d1880"] + .4:
                 pop(STAMP, 720 + out_b * 600, base - 300, 1 + 1.2 * math.exp(-st_ * 12), min(1, st_ / .08))
-                if st_ < .3: shake = 18 * (1 - st_ / .3) * math.sin(st_ * 70)
+                if st_ < .3: shake = 0.0
             # --- frise : médaillons qui s'accumulent en haut
             for j, key in enumerate(("d1880", "d1923", "d1931")):
                 mt_ = t - T[key]
@@ -265,7 +265,7 @@ def render(sc, words, out):
             yt = t - T["d1931"]
             if 0 < yt < 2.4:
                 pop(Y31, W / 2, 700, 1 + .6 * math.exp(-yt * 10), min(1, yt / .1) * (1 - smooth((yt - 2.0) / .4)))
-                if yt < .3: shake = 10 * (1 - yt / .3) * math.sin(yt * 60)
+                if yt < .3: shake = 0.0
             il = t - T["illu"]
             if 0 < il < 2.4:
                 bx = 200 + smooth(il / 1.6) * 680
@@ -276,7 +276,7 @@ def render(sc, words, out):
             if rd > 0 and t < T["monde"] + .2:
                 al = 1 - smooth((t - T["monde"]) / .25)
                 add(fr, fee.rays(t * 1.2, .8 * smooth(rd / .4) * al), W / 2, 840, 1)
-                sq = 1 + .06 * math.sin(t * 6)
+                sq = 1 + .02 * math.sin(t * 3)
                 pop(SANTA.resize((int(SANTA.width * 1.45 * sq), int(SANTA.height * 1.25 / sq))), W / 2 - 60, 860, eob(rd / .45), al)
                 bo = t - T["bout"] + .1
                 if bo > 0: pop(BOT.resize((int(BOT.width * .6), int(BOT.height * .6))), W / 2 + 190, 900, eob(bo / .4), al, -10)
@@ -293,7 +293,7 @@ def render(sc, words, out):
             if rv > 0 and t < T["toi"]:
                 pop(BOT, W / 2 - 120, 830, eob(rv / .4) * .8, 1 - smooth((t - T["toi"] + .2) / .2), -8)
                 pop(VRAI, W / 2 + 120, 760, 1 + 1.2 * math.exp(-max(0, rv - .25) * 12), min(1, max(0, rv - .25) / .08) * (1 - smooth((t - T["toi"] + .2) / .2)))
-                if .25 < rv < .55: shake = 14 * (1 - (rv - .25) / .3) * math.sin(rv * 70)
+                if .25 < rv < .55: shake = 0.0
         # --- page tournée : la question
         if t > fl:
             lt = t - fl
@@ -350,7 +350,7 @@ def render(sc, words, out):
             for im in ims:
                 over(fr, im, x + im.width / 2, 1700, 1); x += im.width - 18
         # --- caméra : coup de zoom sur chaque évènement + secousses
-        zoom = 1.0 + .02 * smooth(t / DUR) + sum(.035 * math.exp(-(t - e) / .18) for e in EV if t >= e)
+        zoom = 1.0 + .02 * smooth(t / DUR) + sum(.012 * math.exp(-(t - e) / .4) * min(1, (t - e) / .12) for e in EV if t >= e)
         img = np.clip(fr, 0, 1)
         pil = Image.fromarray((img * 255).astype(np.uint8))
         if zoom > 1.001 or abs(shake) > .5:
