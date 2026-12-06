@@ -1,0 +1,444 @@
+"""Livre pop-up v2 : scènes enchaînées calées sur les mots de la voix (accroche choc, objets qui surgissent, tampons, frise...)."""
+import math, json, subprocess, wave
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from advent import W, H, FPS, smooth, over, add, sprite
+import fee, popup, sky
+from popup import paper, hills, village, santa_sil, moon_card, book, backdrop, text_img, lora, eob, tree, GUT, POP
+
+R = np.random.default_rng(9)
+
+
+def _rays_soft(rot, strength, size=1100):
+    n = 360
+    y, x = np.mgrid[:n, :n] - n / 2
+    th = np.arctan2(y, x); r = np.sqrt(x * x + y * y) / (n / 2)
+    v = ((0.5 + 0.5 * np.cos(14 * th + rot)) ** 6) * np.exp(-r * 2.2) * strength * np.clip(1 - r, 0, 1) ** 1.5
+    v = v + np.exp(-r * 7) * strength * 1.4
+    img = Image.fromarray((np.clip(v, 0, 1) * 255).astype(np.uint8)).resize((size, size), Image.BILINEAR)
+    return np.asarray(img, np.float32)[..., None] / 255 * np.array([1.0, .9, .75], np.float32)
+fee.rays = _rays_soft
+
+
+def bottle():
+    w, h = 220, 560
+    m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)
+    d.rounded_rectangle([90, 0, 130, 40], 8, fill=255)             # col
+    d.polygon([(92, 40), (128, 40), (150, 150), (170, 230), (175, 520), (160, 555), (60, 555), (45, 520), (50, 230), (70, 150)], fill=255)
+    glass = paper(m, (110, 34, 40), 1.4)
+    cap = Image.new("L", (w, h), 0); ImageDraw.Draw(cap).rounded_rectangle([84, 0, 136, 26], 6, fill=255)
+    glass.alpha_composite(paper(cap, (210, 200, 190), .4, edge=False))
+    lab = Image.new("L", (w, h), 0); ImageDraw.Draw(lab).rectangle([47, 300, 173, 410], fill=255)
+    glass.alpha_composite(paper(lab, (214, 40, 52), .5))
+    d2 = ImageDraw.Draw(glass)
+    for sx, sy in [(110 + 40, 355 + 40), (80 + 40, 335 + 40), (140 + 40, 375 + 40)]:
+        r = 12; d2.polygon([(sx, sy - r), (sx + 4, sy - 4), (sx + r, sy), (sx + 4, sy + 4), (sx, sy + r), (sx - 4, sy + 4), (sx - r, sy), (sx - 4, sy - 4)], fill=(255, 240, 230, 255))
+    hl = Image.new("RGBA", glass.size, (0, 0, 0, 0)); ImageDraw.Draw(hl).rounded_rectangle([140 - 30 + 40, 170 + 40, 152 - 30 + 40, 520 + 40], 6, fill=(255, 255, 255, 70))
+    glass.alpha_composite(hl)
+    return glass
+
+
+def stamp(txt="FAUX !", col=(220, 30, 50, 255)):
+    f = lora(120, False, 700)
+    d0 = ImageDraw.Draw(Image.new("RGB", (4, 4))); tw = int(d0.textlength(txt, font=f))
+    im = Image.new("RGBA", (tw + 90, 220), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([8, 8, tw + 82, 212], 26, fill=(255, 244, 232, 255), outline=col, width=14)
+    d.text((45, 30), txt, font=f, fill=col)
+    a = np.asarray(im, np.float32)
+    return Image.fromarray(a.astype(np.uint8), "RGBA").rotate(-12, expand=True, resample=Image.BICUBIC)
+
+
+def medallion(year):
+    s = 250
+    m = Image.new("L", (s, s), 0); ImageDraw.Draw(m).ellipse([0, 0, s, s], fill=255)
+    c = paper(m, (250, 236, 222), 1.1)
+    hm = Image.new("L", (s, s), 0); d = ImageDraw.Draw(hm)
+    d.polygon([(85, 120), (165, 120), (140, 45), (110, 70)], fill=255)
+    hat = paper(hm, (200, 34, 56), .5)
+    bm = Image.new("L", (s, s), 0); db = ImageDraw.Draw(bm); db.ellipse([90, 110, 160, 190], fill=255); db.rectangle([82, 112, 168, 128], fill=255)
+    hat.alpha_composite(paper(bm, (255, 250, 245), .4))
+    c.alpha_composite(hat, (0, -10))
+    d2 = ImageDraw.Draw(c); f = ImageFont.truetype(POP, 46); tw = d2.textlength(year, font=f)
+    d2.text((40 + s / 2 - tw / 2, 40 + 190), year, font=f, fill=(120, 30, 60, 255))
+    return c
+
+
+def bubble():
+    w, h = 300, 220
+    m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)
+    d.rounded_rectangle([0, 0, w, 170], 60, fill=255); d.polygon([(70, 160), (130, 160), (60, 220)], fill=255)
+    b = paper(m, (255, 244, 236), 1.2)
+    d2 = ImageDraw.Draw(b)
+    for i in range(3): d2.ellipse([40 + 85 + i * 55 - 16, 40 + 85 - 16, 40 + 85 + i * 55 + 16, 40 + 85 + 16], fill=(200, 60, 100, 255))
+    return b
+
+
+def xmas_card():
+    w, h = 360, 460
+    m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w, h], 20, fill=255)
+    c = paper(m, (250, 238, 226), 1.2)
+    fr_ = Image.new("L", (w, h), 0); ImageDraw.Draw(fr_).rounded_rectangle([18, 18, w - 18, h - 18], 14, outline=255, width=8)
+    c.alpha_composite(paper(fr_, (190, 40, 60), .3, edge=False))
+    s_ = santa_sil().resize((210, 294), Image.BILINEAR)
+    c.alpha_composite(s_, (40 + w // 2 - 105, 40 + 60))
+    for hx, hy in [(70, 70), (290, 70), (70, 390), (290, 390)]:
+        hm = Image.new("L", (w, h), 0); dh = ImageDraw.Draw(hm)
+        dh.ellipse([hx - 22, hy - 10, hx, hy + 10], fill=255); dh.ellipse([hx, hy - 10, hx + 22, hy + 10], fill=255)
+        c.alpha_composite(paper(hm, (40, 120, 70), .3, edge=False))
+        rm = Image.new("L", (w, h), 0); ImageDraw.Draw(rm).ellipse([hx - 7, hy - 7, hx + 7, hy + 7], fill=255)
+        c.alpha_composite(paper(rm, (210, 30, 50), .2, edge=False))
+    return c
+
+
+def water_bottle():
+    w, h = 200, 520
+    m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)
+    d.rectangle([82, 0, 118, 70], fill=255); d.polygon([(82, 70), (118, 70), (165, 170), (165, 510), (35, 510), (35, 170)], fill=255)
+    g = paper(m, (60, 140, 110), 1.3)
+    lab = Image.new("L", (w, h), 0); ImageDraw.Draw(lab).rectangle([37, 260, 163, 380], fill=255)
+    g.alpha_composite(paper(lab, (245, 240, 225), .4))
+    cap = Image.new("L", (w, h), 0); ImageDraw.Draw(cap).rectangle([78, 0, 122, 22], fill=255)
+    g.alpha_composite(paper(cap, (200, 190, 180), .3, edge=False))
+    hl = Image.new("RGBA", g.size, (0, 0, 0, 0)); ImageDraw.Draw(hl).rounded_rectangle([40 + 140, 40 + 190, 40 + 150, 40 + 490], 5, fill=(255, 255, 255, 70)); g.alpha_composite(hl)
+    return g
+
+
+def brush():
+    w, h = 420, 90
+    m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m); d.rounded_rectangle([0, 30, 300, 60], 14, fill=255)
+    b = paper(m, (140, 90, 50), .8)
+    f_ = Image.new("L", (w, h), 0); ImageDraw.Draw(f_).rectangle([300, 26, 330, 64], fill=255); b.alpha_composite(paper(f_, (200, 200, 205), .4, edge=False))
+    t_ = Image.new("L", (w, h), 0); ImageDraw.Draw(t_).polygon([(330, 22), (400, 38), (418, 45), (400, 52), (330, 68)], fill=255); b.alpha_composite(paper(t_, (205, 30, 50), .4, edge=False))
+    return b
+
+
+def globe(ph):
+    s = 360
+    m = Image.new("L", (s, s), 0); ImageDraw.Draw(m).ellipse([0, 0, s, s], fill=255)
+    lm = Image.new("L", (s, s), 0); d = ImageDraw.Draw(lm)
+    for i, (y, r, w_) in enumerate([(90, 40, 120), (170, 55, 160), (260, 45, 110), (130, 30, 70), (220, 35, 90)]):
+        x = ((ph * 120 + i * 97) % (s + 200)) - 100
+        d.ellipse([x - w_ / 2, y - r, x + w_ / 2, y + r], fill=255)
+    lm = Image.fromarray((np.asarray(lm) * (np.asarray(m) > 0)).astype(np.uint8))
+    g = paper(m, (120, 170, 220), 1.2)
+    g.alpha_composite(paper(lm, (120, 190, 120), .3, edge=False))
+    return g
+
+
+def cap_img(wd, hi):
+    f = ImageFont.truetype(POP, 82)
+    return fee.word_img(wd, (255, 214, 90, 255) if hi else (255, 255, 255, 255), 82)
+
+
+def render(sc, words, out):
+    DUR = sc["dur"]; NF = int(DUR * FPS); O = sc["offset"]
+    W_ = [(w, a + O, b + O) for w, a, b in words]
+    def k(word, after=0):
+        for w, a, b in W_:
+            if a >= after and w.lower().strip(".,!?…").startswith(word.lower()): return a
+        raise KeyError(word)
+    T = dict(att=O, pere=k("Père"), coca=k("Coca"), inv=k("inventé"), d1880=k("1880"), cartes=k("cartes"), d1923=k("1923"), gaz=k("gazeuse"),
+             pub=k("publicités"), d1931=k("1931"), illu=k("illustrateur"), rond=k("rond"), bout=k("bouteille"), monde=k("monde"),
+             reco=k("reconnaît"), toi=k("toi"), a=k("24"), b=k("25"), com=k("commentaire"), sub=k("abonne"))
+    T["toi"] = T["toi"] - .25
+    T["y31"] = T["d1931"]; T["marque"] = T["rond"]; T["celebre"] = T["monde"]; T["port"] = T["d1880"]
+    sc["T"] = T
+    SKY = sky.Sky(); BOOK = popup.book()
+    far = paper(hills(1000, 520, 2.2, 90, 1, .45), (78, 104, 168), 1.0)
+    mid_l, mid_glow = village((30, 36, 74))
+    near_m = hills(1060, 300, 1.4, 35, 4, .62); dn = ImageDraw.Draw(near_m)
+    for tx, ts in [(90, 150), (200, 110), (860, 160), (970, 120), (760, 90)]: tree(dn, tx, 215, ts * .9)
+    near = paper(near_m, (240, 246, 255), 1.4)
+    SANTA = santa_sil(); BOT = bottle(); STAMP = stamp(); MOON, SUN = moon_card(False), moon_card(True)
+    MED = [medallion(y) for y in ("1880", "1923", "1931")]; CARD = xmas_card(); WAT = water_bottle(); BRUSH = brush(); VRAI = stamp("VRAI !", (30, 140, 80, 255)); BUB = bubble()
+    ATT = text_img("ATTENDS…", lora(120, False, 700), (255, 214, 120))
+    Y31 = text_img("1931", lora(190, False, 700), (255, 214, 120))
+    QT = text_img("Et toi ?", lora(120, False, 700), (255, 244, 236))
+    LA = text_img("Le 24\nau soir", ImageFont.truetype(POP, 46), (110, 30, 70), shadow=(255, 240, 230))
+    LB = text_img("Le 25\nau matin", ImageFont.truetype(POP, 46), (110, 30, 70), shadow=(255, 240, 230))
+    NEXT = text_img("La suite demain", ImageFont.truetype(POP, 42), (255, 230, 240))
+    SB0, SB1 = fee.sub_button(0), fee.sub_button(1); FING = fee.finger(); VS = fee.vs_badge()
+    SPK = {r: sprite(r, c, True) for r, c in [(4, (255, 210, 130)), (6, (255, 160, 200)), (9, (255, 240, 220))]}
+    snow = [(R.uniform(0, W), R.uniform(-H, H), R.uniform(40, 110), R.uniform(15, 40), R.uniform(0, 6.3), R.choice([5, 7, 10])) for _ in range(80)]
+    FLK = {r: paper(Image.fromarray((np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) <= r).astype(np.uint8) * 255), (255, 248, 250), .25, edge=False) for r in (5, 7, 10)}
+    bubbles_fx = [(R.uniform(-60, 60), R.uniform(150, 420), R.uniform(3, 9), R.uniform(0, 6)) for _ in range(30)]
+    # captions : groupes de 3-4 mots
+    groups, cur = [], []
+    for i, (w, a, b) in enumerate(W_):
+        if w in "!?": continue
+        cur.append(i)
+        if len(cur) >= 3 or sum(len(W_[j][0]) for j in cur) >= 15 or w.endswith((",", ".", "!", "?", "…")) or (i + 1 < len(W_) and W_[i + 1][1] - b > .35):
+            groups.append(cur); cur = []
+    if cur: groups.append(cur)
+    CI = {}
+    def ci(i, hi):
+        if (i, hi) not in CI: CI[(i, hi)] = cap_img(W_[i][0].strip("!?"), hi)
+        return CI[(i, hi)]
+    EV = [T[x] for x in ("pere", "coca", "inv", "d1880", "cartes", "d1923", "gaz", "d1931", "rond", "monde", "reco", "toi", "a", "b", "sub")]
+    proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+
+    def rise(img, cx, base_y, kk, al=1.0, rot=0.0):
+        if kk <= .01: return
+        im = img.resize((img.width, max(4, int(img.height * kk))), Image.BILINEAR)
+        if rot: im = im.rotate(rot, expand=True, resample=Image.BILINEAR)
+        over(fr, im, cx, base_y - im.height / 2, al)
+
+    def pop(img, cx, cy, kk, al=1.0, rot=0.0):
+        if kk <= .01: return
+        im = img.resize((max(4, int(img.width * kk)), max(4, int(img.height * kk))), Image.BILINEAR)
+        if rot: im = im.rotate(rot, expand=True, resample=Image.BILINEAR)
+        over(fr, im, cx, cy, al)
+
+    for fi in range(NF):
+        t = fi / FPS; fr = SKY.frame(t)
+        shake = 0.0
+        for (x, y, vy, sw, ph, r) in snow:
+            over(fr, FLK[r], x + sw * math.sin(t * .8 + ph), (y + vy * t) % (H + 40) - 20, .8)
+        # --- ATTENDS
+        at = t - T["att"]
+        if -0.2 < at < 1.0 and t < T["pere"] + .3:
+            kk = 1 + .45 * math.exp(-max(at, 0) * 9); al = smooth((at + .1) / .12) * (1 - smooth((t - T["pere"]) / .25))
+            shake = 14 * math.exp(-max(at, 0) * 7) * math.sin(at * 60)
+            pop(ATT, W / 2 + shake, 700, kk, al)
+        # --- livre
+        opn = smooth((t - T["pere"] + .1) / .4)
+        b2 = BOOK.resize((max(4, int(BOOK.width * (.55 + .45 * opn))), BOOK.height), Image.BILINEAR)
+        over(fr, b2, W / 2 + shake * .5, GUT + 95 + (1 - min(1, eob(t / .5))) * 300, min(1, t / .3))
+        fl = T["toi"] - .15; flipk = smooth((t - fl) / .4)
+        base = GUT + 40
+        if t < fl + .5:
+            ok = 1 - flipk; p0 = T["pere"]
+            kF = eob((t - p0) / .5) * ok; kM = eob((t - p0 - .12) / .5) * ok; kN = eob((t - p0 - .24) / .5) * ok
+            par = math.sin(t * .6) * 12
+            rise(far, W / 2 + par * .3, base - 10, kF)
+            if kM > .01:
+                gl = mid_glow.resize((mid_l.width, max(4, int(mid_l.height * kM))))
+                lay = (np.asarray(gl, np.float32)[..., None] / 255 * np.array([1., .7, .35]) * (.75 + .25 * math.sin(t * 3))).astype(np.float32)
+                add(fr, lay, W / 2 + par * .6, base - mid_l.height * kM / 2, 1)
+            rise(mid_l, W / 2 + par * .6, base, kM)
+            rise(near, W / 2 + par, base + 80, kN)
+            sk = eob((t - p0 - .35) / .45) * ok
+            sx = 330 + (t - p0) * 14; bob = abs(math.sin(t * 4)) * 8
+            # le Père Noël se fait plus discret quand la frise occupe la scène
+            sk *= 1 - smooth((t - T['rond'] + .3) / .3) * (1 - smooth((t - T['toi']) / .2))
+            rise(SANTA, sx, base + 30 - bob, sk)
+            add(fr, sprite(40, (255, 190, 90)) * (.5 + .15 * math.sin(t * 9)), sx - 95, base - 95 - bob, sk)
+            # --- bouteille (Coca-Cola) qui surgit, puis tampon FAUX
+            ct = t - T["coca"]
+            out_b = smooth((t - T["d1880"] + .1) / .3)
+            if ct > 0 and t < T["d1880"] + .5:
+                kk = eob(ct / .45); rot = 25 * (1 - min(1, ct / .45)); bx = 720 + out_b * 600
+                rise(BOT, bx, base + 20, kk, 1, rot)
+                for (dx, vy, r, ph) in bubbles_fx:
+                    yy = base - 560 - ((ct * vy + ph * 50) % 260)
+                    if ct < 2.5: add(fr, SPK[4] * .7, bx + dx + 8 * math.sin(t * 5 + ph), yy, (1 - out_b))
+            st_ = t - T["inv"]
+            if st_ > 0 and t < T["d1880"] + .4:
+                pop(STAMP, 720 + out_b * 600, base - 300, 1 + 1.2 * math.exp(-st_ * 12), min(1, st_ / .08))
+                if st_ < .3: shake = 18 * (1 - st_ / .3) * math.sin(st_ * 70)
+            # --- frise : médaillons qui s'accumulent en haut
+            for j, key in enumerate(("d1880", "d1923", "d1931")):
+                mt_ = t - T[key]
+                if mt_ > 0 and t < T["toi"]:
+                    big = math.exp(-mt_ * 3)
+                    pop(MED[j], 220 + j * 320, 470 + 8 * math.sin(t * 2 + j), eob(mt_ / .4) * (.85 + .35 * big), 1)
+            obj_y = 820
+            # 1880 : carte de Noël
+            c_ = t - T["cartes"] + .2
+            if c_ > 0 and t < T["d1923"] + .2:
+                al = 1 - smooth((t - T["d1923"]) / .25)
+                pop(CARD, W / 2 + 40 * math.sin(t), obj_y, eob(c_ / .45), al, 8 * math.sin(t * 1.5) + 30 * (1 - min(1, c_ / .45)))
+            # 1923 : eau gazeuse
+            g_ = t - T["gaz"] + .2
+            if g_ > 0 and t < T["d1931"] + .2:
+                al = 1 - smooth((t - T["d1931"]) / .25)
+                pop(WAT, W / 2, obj_y + 20, eob(g_ / .45), al, 6 * math.sin(t * 2))
+                for (dx, vy, r, ph) in bubbles_fx:
+                    add(fr, SPK[4] * .6, W / 2 + dx + 8 * math.sin(t * 5 + ph), obj_y - 260 - ((g_ * vy + ph * 50) % 220), al)
+                pu = t - T["pub"]
+                if 0 < pu < 1.2:
+                    for i in range(28):
+                        a_ = i / 28 * 6.283; dist = 100 + pu * 420
+                        add(fr, SPK[[4, 6, 9][i % 3]], W / 2 + math.cos(a_) * dist, obj_y + math.sin(a_) * dist, 1 - pu / 1.2)
+            # 1931 : chiffre qui claque, pinceau, Père Noël tout rond + bouteille
+            yt = t - T["d1931"]
+            if 0 < yt < 2.4:
+                pop(Y31, W / 2, 700, 1 + .6 * math.exp(-yt * 10), min(1, yt / .1) * (1 - smooth((yt - 2.0) / .4)))
+                if yt < .3: shake = 10 * (1 - yt / .3) * math.sin(yt * 60)
+            il = t - T["illu"]
+            if 0 < il < 2.4:
+                bx = 200 + smooth(il / 1.6) * 680
+                pop(BRUSH, bx, 900 + 30 * math.sin(il * 8), 1, smooth(il / .2) * (1 - smooth((il - 2.0) / .3)), -15 + 10 * math.sin(il * 8))
+                stroke = Image.new("RGBA", (max(4, int(bx - 180)), 26), (205, 30, 50, 230))
+                over(fr, stroke, 180 + stroke.width / 2, 930, smooth(il / .2) * (1 - smooth((il - 2.0) / .3)))
+            rd = t - T["rond"] + .3
+            if rd > 0 and t < T["monde"] + .2:
+                al = 1 - smooth((t - T["monde"]) / .25)
+                add(fr, fee.rays(t * 1.2, .8 * smooth(rd / .4) * al), W / 2, 840, 1)
+                sq = 1 + .06 * math.sin(t * 6)
+                pop(SANTA.resize((int(SANTA.width * 1.45 * sq), int(SANTA.height * 1.25 / sq))), W / 2 - 60, 860, eob(rd / .45), al)
+                bo = t - T["bout"] + .1
+                if bo > 0: pop(BOT.resize((int(BOT.width * .6), int(BOT.height * .6))), W / 2 + 190, 900, eob(bo / .4), al, -10)
+            # le monde entier
+            gm = t - T["monde"] + .2
+            if gm > 0 and t < T["reco"] + .2:
+                al = 1 - smooth((t - T["reco"]) / .25)
+                add(fr, fee.rays(t * 1.5, .9 * smooth(gm / .4) * al), W / 2, 820, 1)
+                pop(globe(t * 1.3), W / 2, 820, eob(gm / .45), al)
+                for i in range(18):
+                    a_ = i / 18 * 6.283 + t * 1.5; add(fr, SPK[[4, 6, 9][i % 3]], W / 2 + math.cos(a_) * 260, 820 + math.sin(a_) * 120, al * .9)
+            # même Coca-Cola le reconnaît : tampon VRAI
+            rv = t - T["reco"]
+            if rv > 0 and t < T["toi"]:
+                pop(BOT, W / 2 - 120, 830, eob(rv / .4) * .8, 1 - smooth((t - T["toi"] + .2) / .2), -8)
+                pop(VRAI, W / 2 + 120, 760, 1 + 1.2 * math.exp(-max(0, rv - .25) * 12), min(1, max(0, rv - .25) / .08) * (1 - smooth((t - T["toi"] + .2) / .2)))
+                if .25 < rv < .55: shake = 14 * (1 - (rv - .25) / .3) * math.sin(rv * 70)
+        # --- page tournée : la question
+        if t > fl:
+            lt = t - fl
+            over(fr, QT, W / 2, 380 + (1 - smooth(lt / .4)) * 40, smooth(lt / .4))
+            for (tc, card, lab, x) in ((T["a"], MOON, LA, W / 2 - 235), (T["b"], SUN, LB, W / 2 + 235)):
+                if t > tc - .1:
+                    kk = eob((t - tc + .1) / .45)
+                    rise(card, x, GUT + 20 + 6 * math.sin(t * 2 + x), kk, min(1, (t - tc + .1) / .2))
+                    over(fr, lab, x, GUT - 75, smooth((t - tc + .1) / .3))
+                    c2 = t - tc + .1
+                    if c2 < 1:
+                        for i in range(20):
+                            a_ = i / 20 * 6.283; dist = 80 + c2 * 380
+                            add(fr, SPK[[4, 6, 9][i % 3]], x + math.cos(a_) * dist, GUT - 230 + math.sin(a_) * dist, 1 - c2)
+            vt = t - T["b"]
+            if vt > 0: pop(VS, W / 2, GUT - 240, eob(vt / .4), min(1, vt / .2), 8 * math.sin(vt * 3))
+            bt = t - T["com"] + .1
+            if bt > 0: pop(BUB, W / 2 + 300, 610 + 10 * math.sin(t * 3), eob(bt / .4), min(1, bt / .2) * (1 - smooth((t - T["sub"] - .2) / .3)))
+            st = t - T["sub"] + .1
+            if st > 0:
+                tap = T["sub"] + .6
+                kk = eob(st / .4); btn = SB0 if t < tap else SB1
+                pop(btn, W / 2, 640, kk * (1 - .08 * math.exp(-((t - tap) / .08) ** 2)), min(1, st / .2))
+                f_ = t - (tap - .5)
+                if 0 < f_ < 1.2: over(fr, FING, W / 2 + 150 + 220 * (1 - smooth(f_ / .45)), 700 + 200 * (1 - smooth(f_ / .45)), smooth(f_ / .2) * (1 - smooth((f_ - .9) / .3)))
+                if t > tap:
+                    dt = t - tap
+                    if dt < 1.1:
+                        for i in range(30):
+                            a_ = i / 30 * 6.283 + i; dist = 60 + dt * 480 * (0.6 + (i % 5) / 6)
+                            add(fr, SPK[[4, 6, 9][i % 3]], W / 2 + math.cos(a_) * dist, 640 + math.sin(a_) * dist * .7 + 200 * dt * dt, 1 - dt / 1.1)
+                    over(fr, NEXT, W / 2, 760, smooth((dt - .3) / .4))
+        # --- feuille qui tourne
+        if fl - .05 < t < fl + .45:
+            p = (t - fl + .05) / .5; ang = p * math.pi
+            pw = int(520 * abs(math.cos(ang))) + 4
+            sheet = Image.new("RGBA", (pw, 900), (246, 232, 214, 255))
+            over(fr, sheet, W / 2 + (pw / 2 if ang < math.pi / 2 else -pw / 2), GUT - 400, math.sin(ang) * .95)
+        # --- sous-titres karaoké
+        for gi, g in enumerate(groups):
+            g0 = W_[g[0]][1]; g1 = W_[g[-1]][2] + .2
+            if gi + 1 < len(groups): g1 = min(g1, W_[groups[gi + 1][0]][1])
+            if not (g0 <= t < g1): continue
+            pk = max(.6, eob((t - g0 + .05) / .22))
+            ims = []
+            for i in g:
+                hi = W_[i][1] <= t < W_[i][2] + .05
+                im = ci(i, hi); s = (1.12 if hi else 1) * pk
+                ims.append(im.resize((max(4, int(im.width * s)), max(4, int(im.height * s))), Image.BILINEAR))
+            tw = sum(i.width for i in ims) - 18 * (len(ims) - 1)
+            if tw > 1000:
+                sc_ = 1000 / tw; ims = [i.resize((max(4, int(i.width * sc_)), max(4, int(i.height * sc_)))) for i in ims]; tw = sum(i.width for i in ims) - 18 * (len(ims) - 1)
+            x = W / 2 - tw / 2
+            for im in ims:
+                over(fr, im, x + im.width / 2, 1700, 1); x += im.width - 18
+        # --- caméra : coup de zoom sur chaque évènement + secousses
+        zoom = 1.0 + .02 * smooth(t / DUR) + sum(.035 * math.exp(-(t - e) / .18) for e in EV if t >= e)
+        img = np.clip(fr, 0, 1)
+        pil = Image.fromarray((img * 255).astype(np.uint8))
+        if zoom > 1.001 or abs(shake) > .5:
+            zoom = max(zoom, 1.03); cw, ch = W / zoom, H / zoom; ox = max(-(W - cw) / 2, min((W - cw) / 2, shake))
+            pil = pil.resize((W, H), Image.BILINEAR, box=((W - cw) / 2 + ox, (H - ch) / 2, (W + cw) / 2 + ox, (H + ch) / 2))
+        for e in (T["inv"], T["y31"]):
+            fl_ = math.exp(-((t - e) / .07) ** 2)
+            if fl_ > .02: pil = Image.blend(pil, Image.new("RGB", pil.size, (255, 235, 240)), fl_ * .35)
+        pil.paste(fee.WATERMARK, (W - fee.WATERMARK.width - 40, 70), fee.WATERMARK)
+        fade = smooth(t / .2) * (1 - smooth((t - (DUR - .4)) / .4))
+        if fade < 1: pil = Image.fromarray((np.asarray(pil, np.float32) * fade).astype(np.uint8))
+        proc.stdin.write(pil.tobytes())
+    proc.stdin.close(); proc.wait()
+    return T
+
+
+SR = 44100
+def music(sc, path):
+    T = sc["T"]; DUR = sc["dur"]; n = int(SR * DUR); out = np.zeros(n, np.float32); rng = np.random.default_rng(4)
+    def place(sig, at, g=1.):
+        i = int(at * SR)
+        if 0 <= i < n: m = min(len(sig), n - i); out[i:i + m] += sig[:m] * g
+    def mb(f, d=1.4, a=.1):
+        tt = np.arange(int(SR * d)) / SR
+        return a * np.exp(-tt * 3.4) * (np.sin(2 * np.pi * f * tt) + .4 * np.sin(2 * np.pi * f * 3 * tt) * np.exp(-tt * 8))
+    N = {"E": 659.3, "G": 784, "A": 880, "B": 987.8, "C'": 1046.5, "D'": 1174.7}
+    mel = [("G", 1.5), ("A", .5), ("G", 1), ("E", 3), ("G", 1.5), ("A", .5), ("G", 1), ("E", 3), ("D'", 2), ("D'", 1), ("B", 3), ("C'", 2), ("C'", 1), ("G", 3),
+           ("A", 2), ("A", 1), ("C'", 1.5), ("B", .5), ("A", 1), ("G", 1.5), ("A", .5), ("G", 1), ("E", 3)]
+    t = T["pere"]
+    while t < DUR:
+        for note, d in mel:
+            if t >= DUR: break
+            place(mb(N[note]), t); place(mb(N[note] / 2, 2, .04), t); t += d * .34
+    tt = np.arange(n) / SR
+    kick = np.zeros(n, np.float32)  # pulsation douce
+    beat = .34 * 3
+    for bt in np.arange(T["pere"], DUR, beat):
+        k_ = np.arange(int(SR * .25)) / SR; place((np.sin(2 * np.pi * (55 + 90 * np.exp(-k_ * 30)) * k_) * np.exp(-k_ * 14) * .22).astype(np.float32), bt)
+    out += (sum(np.sin(2 * np.pi * f * tt) for f in (196, 246.9, 293.7)) * .015).astype(np.float32)
+    def noise(d, a, sm=18):
+        k_ = int(SR * d); x = rng.normal(0, 1, k_).astype(np.float32); x = np.convolve(x, np.ones(sm) / sm, "same")
+        return x * np.sin(np.linspace(0, np.pi, k_)) ** 2 * a
+    def thud(a=.6):
+        k_ = np.arange(int(SR * .4)) / SR; return (a * np.sin(2 * np.pi * (45 + 120 * np.exp(-k_ * 25)) * k_) * np.exp(-k_ * 9)).astype(np.float32)
+    def pop_(f=600, a=.25):
+        k_ = np.arange(int(SR * .18)) / SR; return a * np.sin(2 * np.pi * f * k_ * (1 + 2 * np.exp(-k_ * 40))) * np.exp(-k_ * 22)
+    def chime(a=.12):
+        s = np.zeros(int(SR * 1.5), np.float32)
+        for i, f in enumerate((1568, 2093, 2637)):
+            k_ = np.arange(len(s) - i * 2200) / SR; s[i * 2200:] += a * np.sin(2 * np.pi * f * k_) * np.exp(-k_ * 4)
+        return s
+    def fizz(d=1.2, a=.08):
+        k_ = int(SR * d); x = rng.normal(0, 1, k_).astype(np.float32) * (rng.random(k_) > .985); return x * a * np.exp(-np.linspace(0, 3, k_))
+    place(noise(.5, .35, 6), T["att"] - .15); place(thud(.7), T["att"])
+    place(noise(.5, .3), T["pere"] - .2)
+    for i in range(3): place(pop_(450 + i * 150, .2), T["pere"] + i * .12)
+    place(pop_(900, .3), T["coca"]); place(fizz(), T["coca"] + .05)
+    place(thud(.8), T["inv"]); place(noise(.12, .3, 3), T["inv"])
+    for i in range(3): place(pop_(600 + i * 100, .18), T["port"] + i * .45 if i < 2 else T["y31"])
+    place(thud(.6), T["y31"]); place(chime(), T["y31"] + .05)
+    place(noise(.6, .25), T["marque"] - .2); place(chime(.14), T["celebre"])
+    place(noise(.5, .35), T["toi"] - .2)
+    place(pop_(700), T["a"]); place(pop_(820), T["b"]); place(thud(.4), T["b"] + .1)
+    place(pop_(1000, .2), T["com"]); place(pop_(900, .22), T["sub"]); place(chime(.1), T["sub"] + .6)
+    out = np.tanh(out * 1.5) * .8
+    d = int(SR * .21); out[d:] += out[:-d] * .22
+    st = np.stack([out, np.roll(out, 300)], 1)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(st, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
+def make(words_json, voice, out, offset=.4):
+    words = json.load(open(words_json))
+    clean = []
+    for w, a, b in words:
+        if w in ("!", "?"): continue
+        clean.append([w, a, b])
+    sc = dict(offset=offset, dur=offset + clean[-1][2] + 1.8)
+    render(sc, clean, out + "_v.mp4"); music(sc, out + "_m.wav")
+    ms = int(offset * 1000)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", out + "_v.mp4", "-i", out + "_m.wav", "-i", voice, "-filter_complex",
+                    f"[2:a]aresample=44100,adelay={ms}:all=1,highpass=f=80,volume=1.5,pan=stereo|c0=c0|c1=c0,asplit=2[vsc][vmix];"
+                    "[1:a]volume=0.55[m];[m][vsc]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=300[duck];"
+                    "[duck][vmix]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", out + ".mp4"], check=True)
+    return sc
+
+
+if __name__ == "__main__":
+    import sys
+    make(sys.argv[1], sys.argv[2], sys.argv[3])

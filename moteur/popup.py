@@ -72,7 +72,7 @@ def tree(d, x, y, s):
     d.rectangle([x - s * .06, y, x + s * .06, y + s * .15], fill=255)
 
 
-def village():
+def village(col=(74, 22, 66)):
     w, h = 1000, 560
     m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)
     win = Image.new("L", (w, h), 0); dw = ImageDraw.Draw(win)
@@ -91,7 +91,7 @@ def village():
     # clocher
     cx = 520; d.rectangle([cx - 35, h - 380, cx + 35, h], fill=255); d.polygon([(cx - 45, h - 378), (cx + 45, h - 378), (cx, h - 530)], fill=255)
     dw.ellipse([cx - 18, h - 330, cx + 18, h - 294], fill=255)
-    lay = paper(m, (74, 22, 66), 1.2)
+    lay = paper(m, col, 1.2)
     glowcol = Image.new("RGBA", m.size, (255, 200, 110, 255)); wa = Image.new("L", lay.size, 0); wa.paste(win, (40, 40))
     lay.paste(glowcol.crop((0, 0) + lay.size), (0, 0), wa)
     glow = wa.filter(ImageFilter.GaussianBlur(14))
