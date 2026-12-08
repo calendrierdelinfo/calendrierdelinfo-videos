@@ -589,11 +589,11 @@ def render(sc, words, out):
                 im = ci(i, hi); s = (1.12 if hi else 1) * pk
                 ims.append(im.resize((max(4, int(im.width * s)), max(4, int(im.height * s))), Image.BILINEAR))
             tw = sum(i.width for i in ims) - 18 * (len(ims) - 1)
-            if tw > 1000:
-                sc_ = 1000 / tw; ims = [i.resize((max(4, int(i.width * sc_)), max(4, int(i.height * sc_)))) for i in ims]; tw = sum(i.width for i in ims) - 18 * (len(ims) - 1)
+            if tw > 860:
+                sc_ = 860 / tw; ims = [i.resize((max(4, int(i.width * sc_)), max(4, int(i.height * sc_)))) for i in ims]; tw = sum(i.width for i in ims) - 18 * (len(ims) - 1)
             x = W / 2 - tw / 2
             for im in ims:
-                over(fr, im, x + im.width / 2, 1700, 1); x += im.width - 18
+                over(fr, im, x + im.width / 2, 1530, 1); x += im.width - 18
         # --- caméra : coup de zoom sur chaque évènement + secousses
         zoom = 1.0 + .02 * smooth(t / DUR) + sum(.012 * math.exp(-(t - e) / .4) * min(1, (t - e) / .12) for e in EV if t >= e)
         img = fx.post(fr, t)
