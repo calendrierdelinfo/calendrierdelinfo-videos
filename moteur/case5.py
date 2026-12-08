@@ -376,6 +376,7 @@ def render(sc, words, out):
     T.update(coca=T["france"], inv=T["france"], port=T["d1521"], y31=T["d1858"], marque=T["souff"], celebre=T["nees"], filles=T["france"], males=T["d1521"], perdent=T["d1858"])
     sc["EVM"] = dict(att=T["att"], pere=T["pere"], big1=T["france"], d1521=T["d1521"], livre=T["livre"], pieces=T["pieces"], gardes=T["gardes"], expo=T["expo"],
                      pommes=T["pommes"], big2=T["d1858"], souff=T["souff"], big3=T["nees"], toi=T["toi"], a=T["a"], b=T["b"], com=T["com"], sub=T["sub"])
+    T["pere"] = -1.0   # décor déjà déplié dès la 1re image (accroche immédiate)
     sc["T"] = T
     SKY = sky.Sky(); BOOK = popup.book()
     far = paper(hills(1000, 520, 2.2, 90, 1, .45), (78, 104, 168), 1.0)
@@ -395,7 +396,11 @@ def render(sc, words, out):
         return c_
     MED = [tmed("1521", 70), tmed("1858", 70)]
     MOON, SUN = card_art("real"), card_art("fake")
-    ATT = text_img("ATTENDS…", lora(120, False, 700), (255, 214, 120))
+    ATT = None
+    HOOK = text_img(sc.get("hook", "Tu ne vas pas\nle croire…"), lora(86, False, 700), (255, 222, 140))
+    if HOOK.width > 980: HOOK = HOOK.resize((980, int(HOOK.height * 980 / HOOK.width)))
+    HOOK_END = sc.get("hook_end", 3.6)
+    CHIP = text_img(sc.get("chip", ""), ImageFont.truetype(POP, 44), (255, 255, 255)) if sc.get("chip") else None
     Y31 = text_img("1931", lora(190, False, 700), (255, 214, 120))
     QT = text_img("Et toi ?", lora(120, False, 700), (255, 244, 236))
     LA = text_img("Un vrai\nsapin", ImageFont.truetype(POP, 44), (110, 30, 70), shadow=(255, 240, 230))
@@ -441,16 +446,15 @@ def render(sc, words, out):
         shake = 0.0
         for (x, y, vy, sw, ph, r) in snow:
             over(fr, FLK[r], x + sw * math.sin(t * .8 + ph), (y + vy * t) % (H + 40) - 20, .8)
-        # --- ATTENDS
-        at = t - T["att"]
-        if -0.2 < at < 1.0 and t < T["pere"] + .3:
-            kk = 1 + .45 * math.exp(-max(at, 0) * 9); al = smooth((at + .1) / .12) * (1 - smooth((t - T["pere"]) / .25))
-            shake = 0.0
-            pop(ATT, W / 2 + shake, 700, kk, al)
+        # --- ACCROCHE : grand titre choc dès la 1re image
+        if t < HOOK_END + .3:
+            al = 1 - smooth((t - HOOK_END) / .3)
+            kk = 1 + .12 * math.exp(-t * 6)
+            pop(HOOK, W / 2, 400, kk, al)
         # --- livre
         opn = smooth((t - T["pere"] + .1) / .4)
         b2 = BOOK.resize((max(4, int(BOOK.width * (.55 + .45 * opn))), BOOK.height), Image.BILINEAR)
-        over(fr, b2, W / 2 + shake * .5, GUT + 95 + (1 - min(1, eob(t / .5))) * 300, min(1, t / .3))
+        over(fr, b2, W / 2, GUT + 95, 1)
         fl = T["toi"] - .15; flipk = smooth((t - fl) / .4)
         base = GUT + 40
         if t < fl + .5:
@@ -604,8 +608,16 @@ def render(sc, words, out):
         for e in ():
             fl_ = math.exp(-((t - e) / .07) ** 2)
             if fl_ > .02: pil = Image.blend(pil, Image.new("RGB", pil.size, (255, 235, 240)), fl_ * .35)
+        dpb = ImageDraw.Draw(pil)
+        dpb.rectangle([0, 0, W, 9], fill=(30, 30, 60)); dpb.rectangle([0, 0, int(W * t / DUR), 9], fill=(255, 205, 90))
+        if CHIP is not None and sc.get("chip_t"):
+            c0 = sc["chip_t"]; ca = smooth((t - c0) / .3) * (1 - smooth((t - c0 - 4.0) / .3))
+            if ca > .01:
+                cp = Image.new("RGBA", (CHIP.width + 30, CHIP.height + 10), (180, 30, 60, int(215 * ca)))
+                cp.alpha_composite(CHIP.copy() if ca > .99 else Image.fromarray((np.asarray(CHIP, np.float32) * np.array([1, 1, 1, ca])).astype(np.uint8)), (15, 5))
+                pil.paste(cp, (int(W / 2 - cp.width / 2), 128), cp)
         pil.paste(fee.WATERMARK, (W - fee.WATERMARK.width - 40, 70), fee.WATERMARK)
-        fade = smooth(t / .2) * (1 - smooth((t - (DUR - .4)) / .4))
+        fade = 1 - smooth((t - (DUR - .4)) / .4)
         if fade < 1: pil = Image.fromarray((np.asarray(pil, np.float32) * fade).astype(np.uint8))
         proc.stdin.write(pil.tobytes())
     proc.stdin.close(); proc.wait()
@@ -667,13 +679,13 @@ def music(sc, path):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(st, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
-def make(words_json, voice, out, offset=.4):
+def make(words_json, voice, out, offset=.15, **extra):
     words = json.load(open(words_json))
     clean = []
     for w, a, b in words:
         if w in ("!", "?"): continue
         clean.append([w, a, b])
-    sc = dict(offset=offset, dur=offset + clean[-1][2] + 1.8)
+    sc = dict(offset=offset, dur=offset + clean[-1][2] + 1.8); sc.update(extra)
     render(sc, clean, out + "_v.mp4")
     fx.music(sc["EVM"], sc["dur"], out + "_m.wav")
     ms = int(offset * 1000)
