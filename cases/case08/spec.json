@@ -1,0 +1,13 @@
+{"words": "words.json", "voice": "voix.wav", "out": "/home/claude/c8b/case08", "offset": 0.15,
+ "hook": "Un flocon\ngrand comme\nune PIZZA ?!", "hook_end": 3.4,
+ "chip": "Noël : neige ou soleil ?", "chip_t": 12,
+ "scenes": [
+  {"prompt": "a surprised cute cartoon child in a red winter coat holding a giant glowing snowflake as big as a pizza, snowy village street at night, string lights", "seed": 4, "move": "in"},
+  {"prompt": "a wild west ranch in a huge snowstorm at night, wooden barn and fences, warm lantern light in the windows, cattle in the snow", "seed": 2, "at": "Montana", "move": "left"},
+  {"prompt": "an old cartoon cowboy rancher with a big mustache and hat looking up amazed at enormous snowflakes falling, snowy ranch at night, lantern", "seed": 7, "at": "fermier", "move": "in"},
+  {"prompt": "an ancient giant leather book of records lying open on a wooden desk, glowing golden pages, candles, snowy window, magical", "seed": 3, "at": "records", "move": "up"},
+  {"prompt": "an antique 19th century wooden camera on a tripod standing alone in a snowy field at blue night, snowflakes, moonlight", "seed": 5, "at": "photo", "move": "right"},
+  {"prompt": "many tiny sparkling snowflakes clumping together into one big fluffy ball of snow floating in the air, macro, magical glowing light, dark blue background", "seed": 1, "at": "collés", "move": "in"},
+  {"prompt": "a cartoon little girl in a winter coat and scarf looking up at the night sky full of big falling snowflakes, cozy village lights behind her", "seed": 6, "at": "lève", "move": "out"}],
+ "pops": [{"at": "trente", "text": "38 CM !"}, {"at": "casseroles", "text": "PLUS GROS QUE\nDES CASSEROLES"}, {"at": "records", "text": "RECORD !"},
+          {"at": "photo", "text": "AUCUNE PHOTO…"}, {"at": "zéro", "text": "0 °C\n+ PAS DE VENT"}]}

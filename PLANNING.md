@@ -6,3 +6,4 @@
 | 2 | 3 déc. 12h | Le Père Noël en rouge avant Coca-Cola | à produire (validée) |
 | 3 | 3 déc. 18h | Les yeux des rennes changent de couleur | programmée |
 | 4 | 4 déc. 18h | Les rennes du Père Noël sont des femelles | à produire (validée) |
+| 8 | 12 déc. 12h | Le plus gros flocon de neige (Montana, 1887) | programmée — nouveau style peint |
