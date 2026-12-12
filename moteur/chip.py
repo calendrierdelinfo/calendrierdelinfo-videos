@@ -34,3 +34,27 @@ def music(dur, events=(), path="chip.wav", bpm=128, seed=0):
     with wave.open(path, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32000).astype(np.int16).tobytes())
     return path
+
+
+def horror(dur, events=(), path="horror.wav", seed=0):
+    """ambiance horreur 8 bits originale : nappe grave, battements de cœur, boîte à musique en mineur, coups sourds sur les pops"""
+    n = int(SR * (dur + 1)); out = np.zeros(n); t = np.arange(n) / SR
+    out += .06 * np.where((t * 55) % 1 < .5, 1, -1) * (.6 + .4 * np.sin(t * .7))          # nappe carrée grave
+    out += .04 * (2 * np.abs(2 * ((t * 58.3) % 1) - 1) - 1)                                # battement dissonant
+    beat = 60 / 62
+    for k in range(int(dur / beat) + 1):                                                   # cœur : boum-boum
+        for off, v in ((0, .22), (.22, .15)):
+            s = note(48, .18, "tri", v); i0 = int((k * beat + off) * SR); out[i0:i0 + len(s)] += s[:n - i0]
+    box = [69, 72, 76, 75, 72, 69, 68, 71, 74, 72, 68, 64]                                   # boîte à musique (la mineur)
+    step = .42
+    for k in range(int(dur / step)):
+        if (k // 12) % 2 == 0 or k % 3 == 0:
+            s = note(hz(box[k % 12] + 12), .5, "tri", .05); i0 = int(k * step * SR); out[i0:i0 + len(s)] += s[:n - i0]
+    for e in events:                                                                       # coup sourd + souffle
+        s = note(40, .5, "tri", .35) + np.concatenate([note(0, .0, "noise", 0), note(90, .5, "noise", .08)])[:int(SR * .5)]
+        i0 = int(e * SR); out[i0:i0 + len(s)] += s[:n - i0]
+    out = out[:int(SR * dur)]; fade = int(SR * 1.5); out[-fade:] *= np.linspace(1, 0, fade)
+    out = np.clip(out, -1, 1)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32000).astype(np.int16).tobytes())
+    return path
