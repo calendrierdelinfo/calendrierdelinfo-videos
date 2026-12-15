@@ -8,3 +8,4 @@
 | 4 | 4 déc. 18h | Les rennes du Père Noël sont des femelles | à produire (validée) |
 | 8 | 12 déc. 12h | Le plus gros flocon de neige (Montana, 1887) | programmée — nouveau style peint |
 | 9 | 12 déc. 18h | HISTOIRE D HORREUR pixel art — « Trois coups » (la règle de mamie, le placard) | prête |
+| 11 | 15 déc. 18h | Le Père Noël suivi en direct (NORAD, 1955) — NOUVEAU FORMAT chat cartoon PRO, 64 s | programmée |
