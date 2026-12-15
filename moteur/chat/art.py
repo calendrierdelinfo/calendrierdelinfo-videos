@@ -21,7 +21,7 @@ def line(c,col,lw):
     c.set_source_rgb(*col); c.set_line_width(lw); c.set_line_cap(1); c.set_line_join(1); c.stroke()
 
 # ---------------- CHAT (boîte 100x130, pieds y≈123) ----------------
-def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0):
+def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True):
     lw=2.4
     # queue (ondule)
     sw=3*math.sin(t*2.2)
@@ -72,6 +72,7 @@ def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0):
         c.move_to(50,80); c.curve_to(50+sgn*6,72,50+sgn*14,70,50+sgn*14,74); c.line_to(50+sgn*14,86); c.curve_to(50+sgn*12,90,50+sgn*6,88,50,80); c.close_path(); ink(c,RED,1.8)
     ell(c,50,80,3.6,4.2); ink(c,RED2,1.6)
     # bonnet
+    if not hat: return
     c.move_to(33,31); c.curve_to(40,12,62,2,80,8); c.curve_to(88,11,92,18,90,24); c.curve_to(84,16,76,16,70,24); c.close_path(); ink(c,RED,lw)
     c.save(); c.translate(51,30); c.rotate(-0.16); rrect(c,-25,-5,50,10,5); c.restore(); ink(c,WH,lw)
     ell(c,91,26,6,6); ink(c,WH,lw)
