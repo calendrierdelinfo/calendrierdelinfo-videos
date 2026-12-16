@@ -12,7 +12,7 @@ for k in range(50):
 label(c,"GUSTAVE",W/2,150,150,(1,0.84,0.22)); label(c,"CHARA DESIGN — NOËL",W/2,240,60)
 card(c,80,300,860,1040,(1,1,1),0.45)
 c.save(); c.translate(510,1245); c.scale(1,0.16); c.arc(0,0,230,0,7); c.set_source_rgba(0.2,0.25,0.5,0.25); c.fill(); c.restore()
-GN(c,510,1245,6.6,arm=2.4,look=(1,0),mood='happy')
+GN(c,510,1245,6.6,arm=2.4,look=(1,0),mood='joy')
 for k in range(16):
     a=-2.6+k*0.33; sparkle(c,510+math.cos(a)*390,820+math.sin(a)*400,10+(k%3)*5,(1,0.85,0.35))
 label(c,"POSE PRINCIPALE",510,1320,48,(1,1,1))
@@ -23,8 +23,8 @@ GN(c,1250,1310,2.8,mouth=0.5,arm=1.8,look=(2,-1))
 label(c,"EXPRESSIONS",W/2,1430,64,(1,0.84,0.22))
 ex=[("CONTENT",dict(mood='happy')),("SURPRIS",dict(mood='surprised')),("PARLE",dict(mouth=0.6)),("CURIEUX",dict(look=(3,-2)))]
 for k,(n,kw) in enumerate(ex):
-    x=230+k*380; card(c,x-170,1470,340,430,(1,1,1),0.45)
-    c.save(); c.rectangle(x-170,1470,340,430); c.clip(); GN(c,x,1985,3.9,arm=0.3,**kw); c.restore()
+    x=225+k*383; card(c,x-170,1470,340,430,(1,1,1),0.45)
+    c.save(); c.rectangle(x-170,1470,340,430); c.clip(); GN(c,x,1915,3.2,arm=0.3,**kw); c.restore()
     label(c,n,x,1880,44,(1,1,1))
 label(c,"pupilles rondes + oreilles dressées = surpris   |   yeux en arc = content",W/2,1960,30)
 a=np.frombuffer(S.get_data(),np.uint8).reshape(H,W,4).astype(np.int16)
