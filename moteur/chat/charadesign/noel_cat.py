@@ -1,4 +1,4 @@
-# Gustave version NOËL — bonnet, noeud papillon, yeux bleus, humeurs.
+# Gustave version NOËL — bonnet, noeud papillon, yeux jaunes, humeurs.
 import cairocffi as cairo, math, random
 from art2 import *
 from sheet2 import hatch
@@ -41,15 +41,15 @@ def gustave_n(c,t=0.0,mouth=0.0,look=(0,0),mood='calm',arm=0.3,blink=0.0):
     head(c); ink(c,g,lw)
     for x in (28,72): ell(c,x,62,5.5,3.2); fillc(c,(1,0.55,0.65),0.6)
     for x in (37,63):
-        rg=cairo.RadialGradient(x,51,2,x,51,14); rg.add_color_stop_rgba(0,0.5,0.85,1,0.30); rg.add_color_stop_rgba(1,0.5,0.85,1,0); c.set_source(rg); c.arc(x,51,14,0,7); c.fill()
+        rg=cairo.RadialGradient(x,51,2,x,51,14); rg.add_color_stop_rgba(0,1,0.85,0.3,0.32); rg.add_color_stop_rgba(1,1,0.85,0.3,0); c.set_source(rg); c.arc(x,51,14,0,7); c.fill()
         if blink>0.5 or happy:
             c.move_to(x-6,53); c.curve_to(x-3,46,x+3,46,x+6,53); line(c,OUT,2.0); continue
         s=1.1 if surpr else 1.0
-        ell(c,x,51,7.6*s,8.6*s); g=cairo.LinearGradient(0,43,0,60); g.add_color_stop_rgb(0,.12,.42,.95); g.add_color_stop_rgb(1,.55,.90,1); ink(c,g,1.6)
+        ell(c,x,51,7.6*s,8.6*s); g=cairo.LinearGradient(0,43,0,60); g.add_color_stop_rgb(0,.95,.62,.08); g.add_color_stop_rgb(1,1,.94,.45); ink(c,g,1.6)
         c.save(); ell(c,x,51,7.6*s,8.6*s); c.clip()
         if surpr: ell(c,x+look[0]*0.4,51.5+look[1]*0.4,5.6,6.4)
         else: ell(c,x+0.5+look[0],52+look[1],3.6,5.8)
-        fillc(c,(0.03,0.08,0.22))
+        fillc(c,(0.06,0.04,0.09))
         ell(c,x-2.6+look[0]*0.4,47.2,2.6,2.6); fillc(c,WH); ell(c,x+2.8,55.5,1.2,1.2); fillc(c,WH)
         # petite étoile dans l'oeil (magie de Noël)
         c.move_to(x+3,47); c.line_to(x+3.6,48.4); c.line_to(x+5,48.6); c.line_to(x+3.6,49.2); c.line_to(x+3,50.6); c.line_to(x+2.4,49.2); c.line_to(x+1,48.6); c.line_to(x+2.4,48.4); c.close_path(); fillc(c,(1,1,1),0.85)
