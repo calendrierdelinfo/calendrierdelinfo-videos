@@ -31,48 +31,48 @@ def grain(S,path):
 
 def board(theme):
     S=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(S); random.seed(4)
+    from palette import h
     if theme=='noel':
-        DARK=(0.13,0.10,0.22)
-        bg=[(0,(0.45,0.62,0.98)),(0.55,(0.98,0.75,0.85)),(1,(1,0.90,0.75))]
-        g=cairo.LinearGradient(0,0,0,H); [g.add_color_stop_rgb(p,*col) for p,col in bg]; c.set_source(g); c.paint()
+        DARK=h('32254C')
+        g=cairo.LinearGradient(0,0,0,H); [g.add_color_stop_rgb(p,*h(x)) for p,x in ((0,'32254C'),(0.35,'685592'),(0.7,'9E6A85'),(1,'E0A7AF'))]; c.set_source(g); c.paint()
         for k in range(28):
-            x,y,r=random.uniform(0,W),random.uniform(0,H),random.uniform(20,60); rg=cairo.RadialGradient(x,y,0,x,y,r); rg.add_color_stop_rgba(0,1,0.9,0.6,0.35); rg.add_color_stop_rgba(1,1,0.9,0.6,0); c.set_source(rg); c.arc(x,y,r,0,7); c.fill()
-        for k in range(45): sparkle(c,random.uniform(0,W),random.uniform(0,H),random.uniform(6,15),(1,0.85,0.35),random.uniform(0.5,1))
-        for k in range(40): c.arc(random.uniform(0,W),random.uniform(0,H),random.uniform(3,7),0,7); c.set_source_rgba(1,1,1,0.85); c.fill()
-        title,sub,accent="PALETTE NOËL","Cartoon lumineux · magie dorée · neige",(1,0.84,0.22)
-        cols=[((0.90,0.16,0.22),"Rouge bonnet","bonnet, nœud"),((0.65,0.07,0.12),"Rouge profond","ombres du rouge"),
-              ((1.0,0.80,0.25),"Or paillette","étoiles, titres"),((0.95,0.62,0.08),"Ambre","yeux de Gustave"),
-              ((0.12,0.11,0.17),"Noir Gustave","pelage"),((0.24,0.22,0.32),"Gris lune","reflets du pelage"),
-              ((0.45,0.62,0.98),"Bleu ciel","ciel"),((0.98,0.75,0.85),"Rose aurore","crépuscule"),
-              ((1.0,0.62,0.72),"Rose câlin","oreilles, coussinets"),((0.99,0.97,0.92),"Blanc neige","fourrure du bonnet"),
-              ((0.18,0.62,0.35),"Vert sapin","sapins, houx"),((0.13,0.10,0.22),"Encre","contours")]
-        grads=[("Ciel de jour",[(0,(0.45,0.62,0.98)),(0.55,(0.98,0.75,0.85)),(1,(1,0.90,0.75))]),
-               ("Crépuscule doré",[(0,(0.35,0.30,0.75)),(0.5,(0.98,0.55,0.55)),(1,(1,0.85,0.45))])]
+            x,y,r=random.uniform(0,W),random.uniform(0,H),random.uniform(20,60); rg=cairo.RadialGradient(x,y,0,x,y,r); rg.add_color_stop_rgba(0,0.91,0.56,0.26,0.30); rg.add_color_stop_rgba(1,0.91,0.56,0.26,0); c.set_source(rg); c.arc(x,y,r,0,7); c.fill()
+        for k in range(45): sparkle(c,random.uniform(0,W),random.uniform(0,H),random.uniform(6,15),(0.98,0.80,0.54),random.uniform(0.5,1))
+        for k in range(40): c.arc(random.uniform(0,W),random.uniform(0,H),random.uniform(3,7),0,7); c.set_source_rgba(1,1,1,0.8); c.fill()
+        title,sub,accent="PALETTE NOËL","Douce · féérique · violet, rose et or",(0.98,0.80,0.54)
+        cols=[(h('32254C'),"Nuit étoilée","ciel du haut, contours"),(h('9B82BC'),"Lavande","nuages, lumière"),
+              (h('9E6A85'),"Mauve","bas du ciel"),(h('AAA3C6'),"Brume","neige, montagnes"),
+              (h('685592'),"Violet doux","milieu du ciel"),(h('CB4A5F'),"Framboise","bonnet, nœud"),
+              (h('6D3D5A'),"Prune","ombres du rouge"),(h('E98F43'),"Or","étoiles, paillettes"),
+              (h('E0A7AF'),"Rose poudré","horizon, joues"),(h('71696F'),"Gris doux","ombres, sol"),
+              (h('1F1C2B'),"Noir Gustave","pelage"),(h('F29E14'),"Ambre","yeux de Gustave")]
+        grads=[("Ciel féérique",[(0,h('32254C')),(0.35,h('685592')),(0.7,h('9E6A85')),(1,h('E0A7AF'))]),
+               ("Lueur de l'étoile",[(0,h('685592')),(0.5,h('9B82BC')),(1,h('E98F43'))])]
         kw=["DOUX","FÉÉRIQUE","CHALEUREUX","PÉTILLANT"]
     else:
-        DARK=(0.10,0.04,0.16)
-        g=cairo.RadialGradient(W*0.3,H*0.55,50,W*0.5,H*0.5,1300); g.add_color_stop_rgb(0,0.72,0.32,0.45); g.add_color_stop_rgb(0.5,0.38,0.14,0.42); g.add_color_stop_rgb(1,0.16,0.07,0.26); c.set_source(g); c.paint()
+        DARK=h('1B183C')
+        g=cairo.RadialGradient(W*0.3,H*0.55,50,W*0.5,H*0.5,1300); [g.add_color_stop_rgb(p,*h(x)) for p,x in ((0,'D47545'),(0.35,'964B44'),(0.65,'492B42'),(1,'1B183C'))]; c.set_source(g); c.paint()
         for k in range(40):
             x,y=random.uniform(0,W),random.uniform(0,H); r=random.uniform(6,12); c.move_to(x-r,y); c.line_to(x+r,y); c.move_to(x,y-r); c.line_to(x,y+r); c.set_source_rgba(1,0.95,0.9,0.7); c.set_line_width(2.5); c.stroke()
-        title,sub,accent="PALETTE HORREUR","Mystère mignon · violet prune · lueur lilas",(0.95,0.75,1)
-        cols=[((0.33,0.20,0.48),"Violet sorcier","chapeau"),((0.22,0.12,0.32),"Prune nuit","ombres, fond"),
-              ((0.72,0.32,0.45),"Rose braise","halo du fond"),((0.38,0.14,0.42),"Aubergine","milieu du fond"),
-              ((0.12,0.11,0.17),"Noir Gustave","pelage"),((0.95,0.62,0.08),"Ambre","yeux de Gustave"),
-              ((0.85,0.55,1.0),"Lueur lilas","lanterne, halo"),((0.80,0.70,1.0),"Lilas clair","contre-jour"),
-              ((0.55,0.65,1.0),"Bleu fantôme","fantômes"),((1.0,0.75,0.85),"Rose fantôme","fantômes"),
-              ((0.98,0.90,0.80),"Crème os","étoiles, coutures"),((0.10,0.04,0.16),"Encre nuit","contours")]
-        grads=[("Fond prune",[(0,(0.72,0.32,0.45)),(0.5,(0.38,0.14,0.42)),(1,(0.16,0.07,0.26))]),
-               ("Lueur lanterne",[(0,(0.22,0.12,0.32)),(0.5,(0.85,0.55,1.0)),(1,(1,0.85,1))])]
+        title,sub,accent="PALETTE HORREUR","Nuit violette · lueur de flamme · mystère",(0.98,0.80,0.54)
+        cols=[(h('D47545'),"Braise","halo, lumière chaude"),(h('492B42'),"Prune","ombres, fond"),
+              (h('964B44'),"Brique","milieu du fond"),(h('F9CD89'),"Flamme","lanterne, titres"),
+              (h('1B183C'),"Nuit","fond du haut, contours"),(h('6F5D7F'),"Violet sorcier","chapeau"),
+              (h('A9A0B4'),"Cendre","fantômes, brume"),(h('9083A8'),"Lilas","reflets froids"),
+              (h('D59CB6'),"Rose fantôme","fantômes, joues"),(h('786665'),"Taupe","pierres, sol"),
+              (h('1F1C2B'),"Noir Gustave","pelage"),(h('F29E14'),"Ambre","yeux de Gustave")]
+        grads=[("Fond braise",[(0,h('D47545')),(0.35,h('964B44')),(0.65,h('492B42')),(1,h('1B183C'))]),
+               ("Lueur lanterne",[(0,h('1B183C')),(0.5,h('D47545')),(1,h('F9CD89'))])]
         kw=["MYSTÉRIEUX","MIGNON","INTRIGANT","JAMAIS GORE"]
     label(c,title,W/2,150,120,accent,DARK); label(c,sub,W/2,232,44,(1,1,1),DARK)
     # Gustave
-    card(c,70,290,520,700,(1,1,1) if theme=='noel' else (0.25,0.10,0.35),0.40)
+    card(c,70,290,520,700,(0.67,0.64,0.78) if theme=='noel' else (0.106,0.094,0.235),0.35)
     if theme=='noel':
         GN(c,330,920,4.4,arm=2.4,mood='joy',look=(1,0))
     else:
-        rg=cairo.RadialGradient(400,800,10,400,800,260); rg.add_color_stop_rgba(0,0.85,0.55,1,0.35); rg.add_color_stop_rgba(1,0.85,0.55,1,0); c.set_source(rg); c.rectangle(70,290,520,700); c.fill()
+        rg=cairo.RadialGradient(400,800,10,400,800,260); rg.add_color_stop_rgba(0,0.98,0.80,0.54,0.35); rg.add_color_stop_rgba(1,0.98,0.80,0.54,0); c.set_source(rg); c.rectangle(70,290,520,700); c.fill()
         GH(c,320,950,3.9,arm=2.2,look=(2,-1))
-        c.save(); c.translate(500,560); ghost(c,(0.55,0.65,1),(0.80,0.45,1),0.5,1.3,-1,1); c.restore()
+        c.save(); c.translate(500,560); ghost(c,(0.66,0.63,0.71),(0.84,0.61,0.71),0.5,1.3,-1,1); c.restore()
     # nuancier 4x3
     sw,sh=210,230; x0,y0=640,300
     for k,(col,n,u) in enumerate(cols):

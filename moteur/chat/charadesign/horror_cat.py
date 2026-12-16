@@ -2,7 +2,7 @@
 import cairocffi as cairo, math, random
 from art2 import *
 from sheet2 import witch_hat, brim, lantern2, ghost, jitter_stroke, hatch, filled, PURP, PURP2, PURP3, MAG
-F=(0.12,0.11,0.17); F2=(0.24,0.22,0.32); LIL=(0.80,0.70,1.0)
+F=(0.12,0.11,0.17); F2=(0.24,0.22,0.32); LIL=(0.98,0.80,0.54)
 def _pts(c,pts): c.move_to(*pts[0]); [c.line_to(*p) for p in pts[1:]]; c.close_path()
 def gustave_h(c,t=0.0,mouth=0.0,look=(0,0),mood='calm',arm=0.3,blink=0.0,lantern=True):
     lw=2.4; scared=mood=='scared'; flat=1.0 if scared else (0.35 if mood=='worried' else 0.0)
@@ -94,6 +94,6 @@ def GH(c,x,feet,s,**kw):
     c.save(); c.translate(x-50*s,feet-123*s); c.scale(s,s)
     def d(cc): gustave_h(cc,**kw)
     c.push_group(); d(c); P=c.pop_group(); c.set_source(P); c.paint()
-    g=cairo.LinearGradient(80,40,20,110); g.add_color_stop_rgba(0,0.95,0.70,1,0.16); g.add_color_stop_rgba(0.4,1,1,1,0); g.add_color_stop_rgba(1,0.03,0.0,0.10,0.35)
+    g=cairo.LinearGradient(80,40,20,110); g.add_color_stop_rgba(0,0.98,0.66,0.40,0.22); g.add_color_stop_rgba(0.4,1,1,1,0); g.add_color_stop_rgba(1,0.06,0.05,0.20,0.38)
     c.set_source(g); c.mask(P)
     c.restore()

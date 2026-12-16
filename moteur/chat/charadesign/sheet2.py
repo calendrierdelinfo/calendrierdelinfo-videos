@@ -1,7 +1,8 @@
 import cairocffi as cairo, math, random
 from art2 import *
 from sheet import label, sparkle, card, W, H
-PURP=(0.33,0.20,0.48); PURP2=(0.50,0.33,0.66); PURP3=(0.22,0.12,0.32); TRIM=(0.98,0.90,0.80); MAG=(1.0,0.25,0.80)
+from palette import HORREUR as _HP
+PURP=(0.36,0.26,0.47); PURP2=_HP['violet']; PURP3=_HP['prune']; TRIM=_HP['flamme']; MAG=_HP['rose']
 def jitter_stroke(c,path,col,lw,n=2,amp=0.5,seed=0):
     r=random.Random(seed)
     for k in range(n):
@@ -49,14 +50,14 @@ def mantle(c):
     for k in range(12): x=31+k*3.3; c.move_to(x,77.5-math.sin((x-29)/42*math.pi)*2.5); c.line_to(x+1,80.5-math.sin((x-29)/42*math.pi)*2.5)
     c.stroke()
 def lantern2(c,t=0.0):
-    rg=cairo.RadialGradient(0,0,2,0,0,55); rg.add_color_stop_rgba(0,0.85,0.55,1,0.7); rg.add_color_stop_rgba(1,0.85,0.5,1,0); c.set_source(rg); c.arc(0,0,55,0,7); c.fill()
+    rg=cairo.RadialGradient(0,0,2,0,0,55); rg.add_color_stop_rgba(0,0.98,0.80,0.54,0.75); rg.add_color_stop_rgba(1,0.83,0.46,0.27,0); c.set_source(rg); c.arc(0,0,55,0,7); c.fill()
     c.arc(0,-19,6,math.pi,0); c.set_source_rgb(*OUT); c.set_line_width(1.8); c.stroke()
-    rrect(c,-10,-15,20,5,2); ink(c,(0.25,0.20,0.35),1.6)
-    rrect(c,-8,-10,16,21,4); ink(c,(0.80,0.65,1),1.6)
+    rrect(c,-10,-15,20,5,2); ink(c,(0.29,0.17,0.26),1.6)
+    rrect(c,-8,-10,16,21,4); ink(c,(0.98,0.80,0.54),1.6)
     for x in (-3,3): c.move_to(x,-10); c.line_to(x,11)
     c.set_source_rgb(*OUT); c.set_line_width(1.2); c.stroke()
-    ell(c,0,2,3,4.5); fillc(c,(1,0.85,1))
-    rrect(c,-10,11,20,5,2); ink(c,(0.25,0.20,0.35),1.6)
+    ell(c,0,2,3,4.5); fillc(c,(1,0.97,0.85)); ell(c,0,3,1.6,2.6); fillc(c,(0.83,0.46,0.27))
+    rrect(c,-10,11,20,5,2); ink(c,(0.29,0.17,0.26),1.6)
 def ghost(c,c1,c2,t=0.0,s=1.0,flip=1,face=0):
     c.save(); c.scale(s*flip,s)
     w=lambda k: 6*math.sin(t*3+k)

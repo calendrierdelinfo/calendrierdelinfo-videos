@@ -73,15 +73,15 @@ def gustave_n(c,t=0.0,mouth=0.0,look=(0,0),mood='calm',arm=0.3,blink=0.0):
     # noeud papillon
     for sgn in (-1,1):
         c.move_to(50,79); c.curve_to(50+sgn*6,71,50+sgn*14,69,50+sgn*14,73); c.line_to(50+sgn*14,85); c.curve_to(50+sgn*12,89,50+sgn*6,87,50,79); c.close_path()
-        gg=cairo.LinearGradient(0,70,0,88); gg.add_color_stop_rgb(0,1,0.30,0.35); gg.add_color_stop_rgb(1,0.75,0.08,0.15); ink(c,gg,1.8)
-        c.move_to(50+sgn*4,77); c.curve_to(50+sgn*8,75,50+sgn*10,76,50+sgn*11,78); line(c,(0.6,0.05,0.12),0.8)
-    ell(c,50,79,3.6,4.2); ink(c,RED2,1.6)
+        gg=cairo.LinearGradient(0,70,0,88); gg.add_color_stop_rgb(0,0.88,0.40,0.50); gg.add_color_stop_rgb(1,0.62,0.22,0.34); ink(c,gg,1.8)
+        c.move_to(50+sgn*4,77); c.curve_to(50+sgn*8,75,50+sgn*10,76,50+sgn*11,78); line(c,(0.43,0.24,0.35),0.8)
+    ell(c,50,79,3.6,4.2); ink(c,(0.43,0.24,0.35),1.6)
     # bonnet de Noël (penché, une oreille qui passe à travers à gauche)
     def hat(cc):
         cc.move_to(30,33); cc.curve_to(36,10,60,0,78,6); cc.curve_to(90,10,96,20,95,30); cc.curve_to(88,20,80,20,74,30); cc.close_path()
-    gg=cairo.LinearGradient(40,0,80,34); gg.add_color_stop_rgb(0,1,0.32,0.36); gg.add_color_stop_rgb(1,0.78,0.08,0.16)
+    gg=cairo.LinearGradient(40,0,80,34); gg.add_color_stop_rgb(0,0.86,0.40,0.48); gg.add_color_stop_rgb(1,0.62,0.22,0.34)
     hat(c); ink(c,gg,lw)
-    c.move_to(46,12); c.curve_to(56,6,66,5,74,8); line(c,(1,0.6,0.6),1.2)   # reflet
+    c.move_to(46,12); c.curve_to(56,6,66,5,74,8); line(c,(0.95,0.70,0.72),1.2)   # reflet
     fluffy_band(c,27,33,77,26,4.6)
     c.arc(95,32,6.5,0,7); c.close_path(); ink(c,WH,lw)
     c.arc(93.5,30.5,2.5,0,7); fillc(c,(1,1,1))
@@ -91,5 +91,5 @@ def gustave_n(c,t=0.0,mouth=0.0,look=(0,0),mood='calm',arm=0.3,blink=0.0):
 def GN(c,x,feet,s,**kw):
     c.save(); c.translate(x-50*s,feet-123*s); c.scale(s,s)
     c.push_group(); gustave_n(c,**kw); P=c.pop_group(); c.set_source(P); c.paint()
-    g=cairo.LinearGradient(20,30,85,115); g.add_color_stop_rgba(0,1,0.88,0.6,0.18); g.add_color_stop_rgba(0.45,1,1,1,0); g.add_color_stop_rgba(1,0.05,0.05,0.25,0.30)
+    g=cairo.LinearGradient(20,30,85,115); g.add_color_stop_rgba(0,0.91,0.56,0.26,0.20); g.add_color_stop_rgba(0.45,1,1,1,0); g.add_color_stop_rgba(1,0.20,0.15,0.30,0.32)
     c.set_source(g); c.mask(P); c.restore()
