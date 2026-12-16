@@ -47,9 +47,9 @@ def gustave_h(c,t=0.0,mouth=0.0,look=(0,0),mood='calm',arm=0.3,blink=0.0,lantern
     for x in (28,72): ell(c,x,62,5,3); fillc(c,(1,0.55,0.75),0.55)
     # --- yeux jaunes
     for x in (37,63):
-        rg=cairo.RadialGradient(x,51,2,x,51,14); rg.add_color_stop_rgba(0,1,0.85,0.3,0.35); rg.add_color_stop_rgba(1,1,0.85,0.3,0); c.set_source(rg); c.arc(x,51,14,0,7); c.fill()
         if blink>0.5:
             c.move_to(x-6,51); c.curve_to(x-3,55,x+3,55,x+6,51); line(c,OUT,1.8); continue
+        rg=cairo.RadialGradient(x,51,2,x,51,14); rg.add_color_stop_rgba(0,1,0.85,0.3,0.35); rg.add_color_stop_rgba(1,1,0.85,0.3,0); c.set_source(rg); c.arc(x,51,14,0,7); c.fill()
         s=1.1 if scared else 1.0
         ell(c,x,51,7.6*s,8.6*s); g=cairo.LinearGradient(0,43,0,60); g.add_color_stop_rgb(0,.95,.62,.08); g.add_color_stop_rgb(1,1,.94,.45); ink(c,g,1.6)
         c.save(); ell(c,x,51,7.6*s,8.6*s); c.clip()
