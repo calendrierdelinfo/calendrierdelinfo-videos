@@ -21,7 +21,7 @@ def line(c,col,lw):
     c.set_source_rgb(*col); c.set_line_width(lw); c.set_line_cap(1); c.set_line_join(1); c.stroke()
 
 # ---------------- CHAT (boîte 100x130, pieds y≈123) ----------------
-def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True):
+def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True,belly=True,bow=True,slim=1.0):
     lw=2.4
     # queue (ondule)
     sw=3*math.sin(t*2.2)
@@ -29,8 +29,8 @@ def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True):
     for x in (42,58): caps(c,x,100,x,116,6.5); ink(c,FUR,lw)
     for x in (41,59): ell(c,x,119,8,4.5); ink(c,FUR,lw)
     g=cairo.RadialGradient(42,80,2,50,92,26); g.add_color_stop_rgb(0,*FUR2); g.add_color_stop_rgb(1,*FUR)
-    ell(c,50,92,19,20); ink(c,g,lw)
-    ell(c,50,96,10,12); fillc(c,FUR2)
+    ell(c,50,92,19*slim,20); ink(c,g,lw)
+    if belly: ell(c,50,96,10,12); fillc(c,FUR2)
     caps(c,33,82,29,100,5); ink(c,FUR,lw)
     hx,hy=66+math.sin(arm)*20,82+math.cos(arm)*20
     caps(c,66,82,hx,hy,5); ink(c,FUR,lw); ell(c,hx,hy,6,6); ink(c,FUR,lw)
@@ -68,9 +68,9 @@ def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True):
             c.move_to(50+sgn*16,61+k*2); c.line_to(50+sgn*28,59+k*4); 
     c.set_source_rgba(0.85,0.85,0.95,0.8); c.set_line_width(0.6); c.stroke()
     # noeud papillon
-    for sgn in (-1,1):
+    for sgn in ((-1,1) if bow else ()):
         c.move_to(50,80); c.curve_to(50+sgn*6,72,50+sgn*14,70,50+sgn*14,74); c.line_to(50+sgn*14,86); c.curve_to(50+sgn*12,90,50+sgn*6,88,50,80); c.close_path(); ink(c,RED,1.8)
-    ell(c,50,80,3.6,4.2); ink(c,RED2,1.6)
+    if bow: ell(c,50,80,3.6,4.2); ink(c,RED2,1.6)
     # bonnet
     if not hat: return
     c.move_to(33,31); c.curve_to(40,12,62,2,80,8); c.curve_to(88,11,92,18,90,24); c.curve_to(84,16,76,16,70,24); c.close_path(); ink(c,RED,lw)

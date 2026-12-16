@@ -36,24 +36,18 @@ def brim(c):
     g=cairo.LinearGradient(0,22,0,40); g.add_color_stop_rgb(0,*PURP2); g.add_color_stop_rgb(1,*PURP3)
     filled(c,b,g,2.2,4); hatch(c,b,PURP3,0.3,ang=0.2)
 def mantle(c):
-    c.save(); c.translate(0,7)
+    # petite capeline sur les épaules seulement (pas de gros ventre), sans noeud
     def m(cc):
-        cc.move_to(26,72); cc.curve_to(36,66,64,66,74,72); cc.curve_to(82,84,86,96,84,106)
-        for k in range(6): cc.line_to(84-k*6.8-3.4,110 if k%2==0 else 104); cc.line_to(84-(k+1)*6.8,106)
-        cc.curve_to(14,96,18,84,26,72); cc.close_path()
-    g=cairo.LinearGradient(0,66,0,110); g.add_color_stop_rgb(0,*PURP2); g.add_color_stop_rgb(1,*PURP)
-    filled(c,m,g,2.2,5); hatch(c,m,PURP3,0.3,ang=1.2)
-    # bordure tricotée
-    def tr(cc): cc.move_to(25,73); cc.curve_to(36,68,64,68,75,73); cc.line_to(74,78); cc.curve_to(64,73,36,73,26,78); cc.close_path()
-    filled(c,tr,TRIM,1.4,6)
+        cc.move_to(30,76); cc.curve_to(40,72,60,72,70,76); cc.curve_to(76,82,78,88,77,92)
+        for k in range(5): cc.line_to(77-k*5.4-2.7,96 if k%2==0 else 91); cc.line_to(77-(k+1)*5.4,92)
+        cc.curve_to(22,88,24,82,30,76); cc.close_path()
+    g=cairo.LinearGradient(0,72,0,96); g.add_color_stop_rgb(0,*PURP2); g.add_color_stop_rgb(1,*PURP)
+    filled(c,m,g,2.0,5); hatch(c,m,PURP3,0.3,ang=1.2)
+    def tr(cc): cc.move_to(29,77); cc.curve_to(40,73,60,73,71,77); cc.line_to(70,81); cc.curve_to(60,77,40,77,30,81); cc.close_path()
+    filled(c,tr,TRIM,1.3,6)
     c.set_source_rgba(0.75,0.55,0.55,0.8); c.set_line_width(0.7)
-    for k in range(14): x=27+k*3.5; c.move_to(x,73.5-math.sin((x-25)/50*math.pi)*3.5); c.line_to(x+1,77.5-math.sin((x-25)/50*math.pi)*3.5)
+    for k in range(12): x=31+k*3.3; c.move_to(x,77.5-math.sin((x-29)/42*math.pi)*2.5); c.line_to(x+1,80.5-math.sin((x-29)/42*math.pi)*2.5)
     c.stroke()
-    # noeud
-    for sgn in (-1,1):
-        c.move_to(50,80); c.curve_to(50+sgn*5,74,50+sgn*11,73,50+sgn*11,76); c.line_to(50+sgn*11,84); c.curve_to(50+sgn*9,87,50+sgn*5,86,50,80); c.close_path(); ink(c,RED,1.5)
-    ell(c,50,80,2.8,3.3); ink(c,RED2,1.3)
-    c.restore()
 def lantern2(c,t=0.0):
     rg=cairo.RadialGradient(0,0,2,0,0,55); rg.add_color_stop_rgba(0,0.85,0.55,1,0.7); rg.add_color_stop_rgba(1,0.85,0.5,1,0); c.set_source(rg); c.arc(0,0,55,0,7); c.fill()
     c.arc(0,-19,6,math.pi,0); c.set_source_rgb(*OUT); c.set_line_width(1.8); c.stroke()
@@ -82,7 +76,7 @@ def ghost(c,c1,c2,t=0.0,s=1.0,flip=1,face=0):
     for x in (-14,14): ell(c,x,2,4,2.3); fillc(c,(1,0.55,0.75),0.6)
     c.restore(); c.restore()
 def witchcat(c,t=0.0,lant=True,**kw):
-    cat(c,hat=False,t=t,**kw)
+    cat(c,hat=False,belly=False,bow=False,slim=0.85,t=t,**kw)
     mantle(c); witch_hat(c,t); brim(c)
     c.move_to(76,40); c.line_to(76,12); c.line_to(60,30); c.close_path(); ink(c,FUR,2.4)   # oreille qui passe à travers le bord
     c.move_to(73,36); c.line_to(73,20); c.line_to(64,30); c.close_path(); fillc(c,PINK)
