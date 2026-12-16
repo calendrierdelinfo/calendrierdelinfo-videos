@@ -21,7 +21,7 @@ def line(c,col,lw):
     c.set_source_rgb(*col); c.set_line_width(lw); c.set_line_cap(1); c.set_line_join(1); c.stroke()
 
 # ---------------- CHAT (boîte 100x130, pieds y≈123) ----------------
-def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True,belly=True,bow=True,slim=1.0):
+def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True,belly=True,bow=True,slim=1.0,eyes='blue'):
     lw=2.4
     # queue (ondule)
     sw=3*math.sin(t*2.2)
@@ -47,8 +47,13 @@ def cat(c,mouth=0.0,blink=0.0,arm=0.3,look=(0,0),surprised=0.0,t=0.0,hat=True,be
     s=1+0.12*surprised
     if blink<0.5:
         for x in (37,63):
-            ell(c,x,51,7.5*s,8.5*s); g=cairo.LinearGradient(0,43,0,60); g.add_color_stop_rgb(0,.15,.45,.95); g.add_color_stop_rgb(1,.55,.90,1); ink(c,g,1.6)
-            ell(c,x+0.5+look[0],52+look[1],3.6,5.6); fillc(c,PUP)
+            ell(c,x,51,7.5*s,8.5*s); g=cairo.LinearGradient(0,43,0,60)
+            if eyes=='yellow': g.add_color_stop_rgb(0,.93,.60,.05); g.add_color_stop_rgb(1,1,.93,.40)
+            else: g.add_color_stop_rgb(0,.15,.45,.95); g.add_color_stop_rgb(1,.55,.90,1)
+            ink(c,g,1.6)
+            if surprised>0.5: ell(c,x+0.3+look[0]*0.5,51.5+look[1]*0.5,5.6,6.4); fillc(c,(0.08,0.06,0.10) if eyes=='yellow' else PUP)
+            elif eyes=='yellow': ell(c,x+0.5+look[0],52+look[1],2.0,6.2); fillc(c,(0.08,0.06,0.10))
+            else: ell(c,x+0.5+look[0],52+look[1],3.6,5.6); fillc(c,PUP)
             ell(c,x-2.5+look[0]*0.5,47.5,2.4,2.4); fillc(c,WH); ell(c,x+3,55,1.2,1.2); fillc(c,WH)
     else:
         for x in (37,63):

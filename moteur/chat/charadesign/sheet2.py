@@ -76,8 +76,8 @@ def ghost(c,c1,c2,t=0.0,s=1.0,flip=1,face=0):
     for x in (-14,14): ell(c,x,2,4,2.3); fillc(c,(1,0.55,0.75),0.6)
     c.restore(); c.restore()
 def witchcat(c,t=0.0,lant=True,**kw):
-    cat(c,hat=False,belly=False,bow=False,slim=0.85,t=t,**kw)
-    mantle(c); witch_hat(c,t); brim(c)
+    cat(c,hat=False,belly=False,bow=False,slim=0.85,eyes='yellow',t=t,**kw)
+    witch_hat(c,t); brim(c)
     c.move_to(76,40); c.line_to(76,12); c.line_to(60,30); c.close_path(); ink(c,FUR,2.4)   # oreille qui passe à travers le bord
     c.move_to(73,36); c.line_to(73,20); c.line_to(64,30); c.close_path(); fillc(c,PINK)
     if lant:
