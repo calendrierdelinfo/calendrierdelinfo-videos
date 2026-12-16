@@ -246,13 +246,13 @@ def kinetic(c,t):
         word(c,"DIS-LE EN",W/2,230,80,WHT,eo(pr(t,T['dis']-0.1,0.3))); letters(c,"COMMENTAIRE",W/2,370,135,YEL,t,T['commentaire']-0.2,0.03)
         p=pr(t,T['abonne']-0.2,0.35)
         if p>0:
-            font(c,110); w=tw(c,"ABONNE-TOI")+110; h=170; ww=w*eo(p); x0=W/2-ww/2; y0=1580; r=h/2
+            font(c,110); w=tw(c,"ABONNE-TOI")+110; h=170; ww=w*eo(p); x0=W/2-ww/2; y0=1180; r=h/2
             if ww>2*r:
                 c.new_path(); c.arc(x0+r,y0+r+8,r,math.pi/2,3*math.pi/2); c.arc(x0+ww-r,y0+r+8,r,-math.pi/2,math.pi/2); c.close_path(); c.set_source_rgba(0.1,0.05,0.25,0.3); c.fill()
                 c.new_path(); c.arc(x0+r,y0+r,r,math.pi/2,3*math.pi/2); c.arc(x0+ww-r,y0+r,r,-math.pi/2,math.pi/2); c.close_path()
                 c.set_source_rgb(*RED); c.fill_preserve(); c.set_source_rgb(*NAVY); c.set_line_width(8); c.stroke()
             font(c,110); c.move_to(W/2-tw(c,"ABONNE-TOI")/2,y0+125); c.set_source_rgba(1,1,1,min(1,p*2)); c.show_text("ABONNE-TOI")
-        word(c,"LE CALENDRIER DE L'INFO",W/2,1840,56,YEL,eo(pr(t,T['abonne']+0.3,0.4)))
+        word(c,"LE CALENDRIER DE L'INFO",W/2,1420,56,YEL,eo(pr(t,T['abonne']+0.3,0.4)))
 
 CHUNKS=[]; cur=[]
 for w_ in WORDS:
@@ -262,14 +262,21 @@ for w_ in WORDS:
     cur.append(w_)
     if len(cur)>=4 or w_[0][-1] in ".!?:,…»": CHUNKS.append(cur); cur=[]
 if cur: CHUNKS.append(cur)
+# ZONE SÛRE (demandé par Maréva le 16 déc.) : aucun texte sous y=1450 (légende/boutons TikTok-Reels-Shorts)
+# ni à droite de x=930 (icônes j'aime/commentaire). Sous-titres en haut de la zone basse, sur un fond arrondi.
+SAFE_Y=1450; SAFE_X0,SAFE_X1=90,930
 def subtitles(c,t):
     if t>T['dis']-0.1: return
     for ch in CHUNKS:
         if ch[0][1]-0.05<=t<=ch[-1][2]+0.15:
-            font(c,56); ws=[x[0].upper().replace("«","").replace("»","") for x in ch]; sp=tw(c," ")
-            total=sum(tw(c,s) for s in ws)+sp*(len(ws)-1); x=W/2-total/2; y=1735
+            size=54; font(c,size); ws=[x[0].upper().replace("«","").replace("»","") for x in ch]; sp=tw(c," ")
+            total=sum(tw(c,s) for s in ws)+sp*(len(ws)-1)
+            while total>SAFE_X1-SAFE_X0-60 and size>36:
+                size-=3; font(c,size); sp=tw(c," "); total=sum(tw(c,s) for s in ws)+sp*(len(ws)-1)
+            cx=(SAFE_X0+SAFE_X1)/2; x=cx-total/2; y=1370
+            rrect(c,x-28,y-size*0.95,total+56,size*1.35,size*0.6); c.set_source_rgba(0.08,0.06,0.20,0.55); c.fill()
             for (s,a0,a1),S in zip(ch,ws):
-                act=a0<=t<=a1+0.05; c.move_to(x,y); c.text_path(S); c.set_source_rgb(*NAVY); c.set_line_width(11); c.set_line_join(1); c.stroke_preserve()
+                act=a0<=t<=a1+0.05; c.move_to(x,y); c.text_path(S); c.set_source_rgb(*NAVY); c.set_line_width(size*0.2); c.set_line_join(1); c.stroke_preserve()
                 c.set_source_rgb(*(YEL if act else WHT)); c.fill(); x+=tw(c,S)+sp
             break
 
