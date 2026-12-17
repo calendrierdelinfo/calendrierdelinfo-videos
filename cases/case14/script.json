@@ -1,0 +1,140 @@
+[
+[
+"G",
+"Attends, attends, attends ! À Noël, il y a un chat géant qui dévore les gens !",
+null,
+0
+],
+[
+"B",
+"Quoi ? Gustave… tu as encore inventé un truc !",
+null,
+0.12
+],
+[
+"G",
+"Pas du tout ! Ça se passe en Islande, et il s'appelle le Chat de Noël !",
+null,
+0.08
+],
+[
+"B",
+"Attends, je vérifie dans mon livre… Oh ! C'est une vraie légende islandaise !",
+null,
+0.2
+],
+[
+"G",
+"Miaou ! Je le savais ! Il est immense, il a des yeux qui brillent, et il rôde dans la neige…",
+null,
+0.1
+],
+[
+"B",
+"Et il regarde par les fenêtres, pour voir les cadeaux !",
+null,
+0.0
+],
+[
+"G",
+"Hé ! C'est moi qui raconte !",
+null,
+-0.05
+],
+[
+"B",
+"Oups ! Pardon. Vas-y.",
+null,
+0.2
+],
+[
+"G",
+"Merci. Donc, le soir de Noël, il mange tous ceux qui n'ont pas reçu…",
+null,
+0.25
+],
+[
+"B",
+"Des croquettes ?",
+null,
+0.25
+],
+[
+"G",
+"Non !",
+null,
+0.1
+],
+[
+"B",
+"Du chocolat ?",
+null,
+0.25
+],
+[
+"G",
+"Mais non ! Des vêtements neufs !",
+null,
+0.1
+],
+[
+"B",
+"Au fait, si tu aimes nos histoires, n'hésite pas à t'abonner !",
+null,
+0.4
+],
+[
+"G",
+"Biscotte ! C'était le moment du suspense !",
+null,
+0.1
+],
+[
+"B",
+"Mais alors… les chaussettes moches de mamie…",
+null,
+0.35
+],
+[
+"G",
+"Elles te sauvent la vie !",
+null,
+0.15
+],
+[
+"B",
+"Et dans la légende, même une toute petite chaussette, ça suffit !",
+null,
+0.2
+],
+[
+"G",
+"Aujourd'hui, à Reykjavik, il a même sa statue géante, toute illuminée ! La classe ! C'est mon cousin.",
+"Aujourd'hui, à Rékiavik, il a même sa statue géante, toute illuminée ! La classe ! C'est mon cousin.",
+0.25
+],
+[
+"B",
+"Gustave… tu as peur de l'aspirateur.",
+null,
+0.45
+],
+[
+"G",
+"On avait dit qu'on n'en parlait pas !",
+null,
+0.3
+],
+[
+"B",
+"Et toi, tu as déjà reçu des chaussettes à Noël ?",
+null,
+0.4
+],
+[
+"G",
+"Dis oui ! C'est pour ta sécurité. Miaou !",
+null,
+0.25
+]
+]
