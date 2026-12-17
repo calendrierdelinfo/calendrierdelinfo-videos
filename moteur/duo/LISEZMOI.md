@@ -1,12 +1,24 @@
 # Duo Gustave & Pimousse (validé par Maréva le 17 déc. 2026)
 Modèle : `videos/case14_gustave_pimousse.mp4`, script `cases/case14/script.json`, fiche `personnages.png`.
 
-## Caractères (ne pas changer)
-- **Gustave** (chat noir, yeux jaunes) : très sûr de lui, très « miaou », vantard, ironique, râleur. Il exagère tout et déteste qu'on lui coupe la parole. **Il ne crie JAMAIS** (demande de Maréva) : voix posée, nonchalante, humour pince-sans-rire. Ses répliques finissent par « . » ou « … », pas par « ! ». 1 à 3 « Miaou. » par vidéo.
-- **Pimousse** (petite souris gris lilas, oreilles géantes, d'après les planches de Maréva ; environ 60 % de la taille de Gustave, toujours plus petite que lui) : curieuse, précise, un peu naïve. Elle vérifie dans son livre, finit les phrases des autres, lâche des vérités gênantes et rétablit toujours les vrais faits.
-  - Noël : `PI(...)`, bonnet et cape framboise à fourrure blanche, noeud et grelot.
-  - Horreur : `PI(..., tenue='horreur')`, grand chapeau de sorcière et cape déchirée, noeud violet à tête de mort, air blasé.
-- L'ancienne Biscotte (biscotte.py) n'est PLUS utilisée : le fichier reste seulement pour ses couleurs et outils.
+## Caractères (donnés par Maréva le 17 déc. 2026, ne pas changer)
+### Gustave (chat noir, yeux jaunes)
+- Très sûr de lui, très « miaou », pense toujours avoir raison, vantard, râleur, déteste qu'on lui coupe la parole.
+- Aime l'argent, aime mener (le leader du duo), très galant (surtout avec Pimousse).
+- Vicieux et coquin, très taquin, adore faire des bêtises, des blagues, provoquer, et finit dans des situations absurdes.
+- Plein de surprises, mais mystérieux (il laisse entendre qu'il en sait plus qu'il ne dit).
+- Énergique, impulsif, très sarcastique ; agit avant de réfléchir ; déteste s'ennuyer.
+- Parfois arrogant, immature et maladroit, mais intelligent, créatif et débrouillard.
+- Derrière l'insolence : très attachant et profondément loyal envers ses proches (un petit moment tendre de temps en temps).
+- VOIX : il ne crie JAMAIS (demande de Maréva). Son énergie passe par ce qu'il dit, ses gestes et ses gags, pas par le volume. Répliques finies par « . » ou « … ». 1 à 3 « Miaou. » par vidéo.
+### Pimousse (petite souris gris lilas, oreilles géantes, ~60 % de la taille de Gustave)
+- Voit toujours le bon côté des choses : douce, optimiste, très gentille, affectueuse, enthousiaste, empathique.
+- Naïve, sensible, innocente ; toujours prête à aider ; évite les conflits et cherche à faire plaisir.
+- Mais étonnamment courageuse et déterminée quand il faut protéger ceux qu'elle aime (bon ressort pour les histoires d'horreur).
+- Elle reste la curieuse du duo : elle vérifie dans son livre et donne les vrais faits, avec gentillesse ; ses vérités gênantes sur Gustave sont innocentes, jamais méchantes.
+- Noël : `PI(...)` bonnet et cape framboise, grelot. Horreur : `PI(..., tenue='horreur')`.
+### Le duo
+Gustave mène et fait des bêtises, Pimousse le suit avec enthousiasme, le recadre en douceur et le rassure quand il a peur. Ils se coupent la parole, se taquinent, mais on sent qu'ils s'adorent.
 
 ## Fabriquer un épisode
 1. Copier `moteur/duo/` dans un dossier de travail. `pip install --break-system-packages cairocffi numpy pillow` ; police Lilita One dans ~/.fonts.
