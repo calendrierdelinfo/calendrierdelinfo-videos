@@ -2,6 +2,7 @@
 import json,sys,os,subprocess,wave,re,numpy as np
 from decor import *
 from noel_cat import _pts
+from pimousse import PI
 FPS=30; L=json.load(open('lines.json')); DUR=L[-1]['end']+1.5; N=int(DUR*FPS); SR=24000
 w_=wave.open('voix.wav'); V=np.frombuffer(w_.readframes(w_.getnframes()),np.int16).astype(np.float32)/32768
 env=np.array([np.sqrt(np.mean(V[int(i/FPS*SR):int((i+1)/FPS*SR)]**2)) if int((i+1)/FPS*SR)<=len(V) else 0 for i in range(N+2)]); env=np.clip(env/(np.percentile(env[env>.005],88)+1e-6),0,1)**.8; env=np.convolve(env,[.25,.5,.25],'same')
@@ -30,12 +31,12 @@ def actor(c,fn,x,y,sc,t,who,pop=1.,pivot=50,fly=0.,lean=0.,**kw):
     hop=math.sin(math.pi*cl(u/.28))*34 if sp else 0
     land=math.sin(math.pi*cl((u-.28)/.22))*.07 if sp else 0
     sy=1+.012*math.sin(t*3.2+(who=='B'))+.035*m-land+.05*math.sin(math.pi*cl(u/.28))*(sp); sx=2-sy
-    b=back(pop); shadow(c,x,y+4,sc*36*min(1,pop)*(1-fly*.0012))
+    b=back(pop); shadow(c,x,y+4,sc*(36 if who=='G' else 23)*min(1,pop)*(1-fly*.0012))
     ph=0 if who=='G' else 1.4
-    kw.setdefault('look',((2.6 if who=='G' else -2.6),.6) if not sp else (1.2 if who=='G' else -1.2,0)); blink=1. if ((t+ph)%3.4)<.12 else 0.
+    kw.setdefault('look',((2.6,1.8) if who=='G' else (-2.6,-1.8)) if not sp else ((1.2,.5) if who=='G' else (-1.2,-.6))); blink=1. if ((t+ph)%3.4)<.12 else 0.
     c.save(); c.translate(x,y-hop*sc/4.5-fly); c.rotate(lean+.03*math.sin(t*2.2+ph)+(.05*(m-.3) if sp else 0)*(1 if who=='G' else -1)); c.scale(sx*b,sy*b); fn(c,0,0,sc,t=t,mouth=m,blink=blink,**kw); c.restore()
 def G(c,x,y,sc,t,**k): actor(c,GN,x,y,sc,t,'G',**{'arm':.35+.0*t,**k})
-def B(c,x,y,sc,t,**k): actor(c,BI,x,y,sc,t,'B',**k)
+def B(c,x,y,sc,t,**k): actor(c,PI,x,y,sc,t,'B',**k)
 def ga(t,a=.35,b=2.0): return lerp(a,b,eio((math.sin(t*4.2)+1)/2)) if speaker(t)=='G' else .35
 def wa(t,hi=.55): return (.15+hi*(.5+.5*math.sin(t*6))) if speaker(t)=='B' else 0.
 # ---------- fonds mis en cache
@@ -83,12 +84,12 @@ def duo_bg(c,t,u): lay_out(c,u,t); lay(c,cached('_fore',b_fore),1+.07*eio(u))
 def sc1(c,t,u):  # Biscotte arrive en volant
     duo_bg(c,t,u); p=eo(pr(t,s(1)-.32,.55)); fly=(1-p)*720
     G(c,290,1180,4.5,t,mood='calm' if t<wd(1,'encore') else 'angry',look=(3,-3*(1-p)))
-    c.save(); c.translate((1-p)*260,0); B(c,760,1180,4.3,t,mood='surprised' if t<wd(1,'gustave')-.05 else 'doubt',wing=1. if p<.97 else wa(t,.4),fly=fly)
+    c.save(); c.translate((1-p)*260,0); B(c,740,1185,4.9,t,mood='surprised' if t<wd(1,'gustave')-.05 else 'doubt',wing=1. if p<.97 else wa(t,.4),fly=fly)
     if p<.995: # elle descend accrochée à un ballon étoile
-        bx,by=835,1180-fly-640; c.move_to(845,1180-fly-190); c.curve_to(870,by+300,820,by+220,bx,by+80); line(c,WH,5); star(c,bx,by,95,(.98,.80,.40))
+        bx,by=830,1180-fly-560; c.move_to(812,1180-fly-185); c.curve_to(850,by+260,810,by+190,bx,by+80); line(c,WH,5); star(c,bx,by,95,(.98,.80,.40))
     c.restore()
     if p>=.995:
-        v=pr(t,s(1)+.2,.9); bx,by=835-60*v,540-900*eio(v)
+        v=pr(t,s(1)+.2,.9); bx,by=830-60*v,620-900*eio(v)
         if v<1: star(c,bx,by,95,(.98,.80,.40))
 def sc2(c,t,u):
     duo_bg(c,t,u); p=pr(t,wd(2,'islande')-.2,.4)
@@ -98,13 +99,13 @@ def sc2(c,t,u):
         _pts(c,[(x*1.25,y*1.25+14) for x,y in pts]); c.set_source_rgba(.1,.06,.2,.35); c.fill(); _pts(c,[(x*1.25,y*1.25) for x,y in pts]); ink(c,(.97,.95,1),8)
         for x,y in ((40,20),(90,-40),(-40,-20)): _pts(c,[(x-34,y+24),(x,y-32),(x+34,y+24)]); ink(c,P['lavande'],5)
         ell(c,-128,44,13,13); ink(c,P['rouge'],5); c.restore()
-    G(c,300,1180,4.6,t,arm=ga(t,1.5,2.5),mood='smug' if t>wd(2,'chat')-.1 else 'joy'); B(c,775,1180,4.2,t,mood='doubt')
+    G(c,300,1180,4.6,t,arm=ga(t,1.5,2.5),mood='smug' if t>wd(2,'chat')-.1 else 'joy'); B(c,740,1185,4.8,t,mood='doubt')
 def sc3(c,t,u):  # gros plan livre
     lay(c,cached('close',b_close),1+.06*u); wow=t>wd(3,'oh')-.08; z=1+.05*eio(u)+.06*back(pr(t,wd(3,'oh')-.08,.3))
     c.save(); c.translate(W/2,800); c.scale(z,z); c.translate(-W/2,-800)
     if wow:
         for k in range(14): a=k*math.pi/7+t*.3; _pts(c,[(540+300*math.cos(a-.05),720+300*math.sin(a-.05)),(540+1500*math.cos(a-.09),720+1500*math.sin(a-.09)),(540+1500*math.cos(a+.09),720+1500*math.sin(a+.09)),(540+300*math.cos(a+.05),720+300*math.sin(a+.05))]); fillc(c,GLD,.16)
-    B(c,540,1240,7.6,t,pile=False,book=not wow,look=(3*math.sin(t*7),3.5) if not wow else (0,0),mood='surprised' if wow and t<wd(3,'oh')+.7 else ('happy' if wow else 'calm'),wing=1. if wow else 0); c.restore()
+    B(c,530,1230,11.5,t,book=not wow,look=(3*math.sin(t*7),3.5) if not wow else (0,0),mood='surprised' if wow and t<wd(3,'oh')+.7 else ('happy' if wow else 'calm'),wing=1. if wow else 0); c.restore()
 def sc4(c,t,u):  # il rôde / regarde par la fenêtre
     lay(c,cached('sky',b_sky),1+.03*u); k5=t>=s(5)-.1
     if not k5:
@@ -115,10 +116,10 @@ def sc4(c,t,u):  # il rôde / regarde par la fenêtre
     else:
         c.save(); c.translate(lerp(600,790,eo(pr(t,s(5)-.1,.6))),lerp(600,760,eo(pr(t,s(5)-.1,.6)))); c.rotate(.16*eo(pr(t,s(5),.5))); yule(c,t,(-.8+.5*math.sin(t*3),1),smile=0); c.restore()
     lay(c,cached('_mid',b_mid),1+.05*u); lay(c,cached('_fore',b_fore),1+.07*u)
-    G(c,255,1190,3.8,t,arm=ga(t,1.2,2.4),mood='smug' if not k5 else 'angry'); B(c,620 if k5 else 800,1190,3.5,t,mood='happy' if k5 else 'shy',wing=wa(t,.9),pop=1)
+    G(c,255,1190,3.8,t,arm=ga(t,1.2,2.4),mood='smug' if not k5 else 'angry'); B(c,560 if k5 else 780,1195,4.3,t,mood='happy' if k5 else 'shy',wing=wa(t,.9),pop=1)
 def sc6(c,t,u):  # dispute en gros plan
     lay(c,cached('close',b_close),1+.06*u); m=t<s(7)-.05
-    G(c,290,1290 if not m else 1330,6.6 if m else 5.6,t,mood='angry' if t<s(7)+.5 else 'smug',arm=2.1+.3*math.sin(t*14) if m else .35); B(c,790,1300,4.9 if m else 5.1,t,mood='shy' if t<wd(7,'vas')-.1 else 'calm',look=(-2,2) if m else (-2,0),wing=.5 if t>wd(7,'vas') else 0.)
+    G(c,290,1290 if not m else 1330,6.6 if m else 5.6,t,mood='angry' if t<s(7)+.5 else 'smug',arm=2.1+.3*math.sin(t*14) if m else .35); B(c,770,1310,6.2 if m else 7.2,t,mood='shy' if t<wd(7,'vas')-.1 else 'calm',look=(-2,2) if m else (-2,0),wing=.5 if t>wd(7,'vas') else 0.)
 def bubble(c,x,y,r,draw,p,t,tail):
     if p<=0: return
     b=back(p); 
@@ -140,12 +141,12 @@ def sc8(c,t,u):  # suspense
         c.scale(back(p)*1.9,back(p)*1.9); c.rotate(.05*math.sin(t*4)); jumper(c); c.restore()
     else:
         p=pr(t,s(9)-.05,.3)
-        if t<s(11)-.05: bubble(c,690,560,200,lambda q:(bowl(q,1.5),cross(q,pr(t,s(10),.3))),p,t,(770,800))
-        else: bubble(c,690,560,200,lambda q:(choc(q,1.3),cross(q,pr(t,s(12),.3))),pr(t,s(11)-.05,.3),t,(770,800))
+        if t<s(11)-.05: bubble(c,690,600,200,lambda q:(bowl(q,1.5),cross(q,pr(t,s(10),.3))),p,t,(760,935))
+        else: bubble(c,690,600,200,lambda q:(choc(q,1.3),cross(q,pr(t,s(12),.3))),pr(t,s(11)-.05,.3),t,(760,935))
     G(c,330,1185,4.8,t,arm=2.2 if t<s(9) else (2.5 if fin else 1.4+.5*math.sin(t*12)*(speaker(t)=='G')),mood='smug' if t<s(9)-.1 else ('joy' if fin else 'angry'),look=(0,0) if t<s(9)-.2 else (3,-1))
-    B(c,800,1185,4.1,t,pop=pr(t,s(8)+.1,.4),mood='calm' if t<s(9)-.1 else ('surprised' if fin else 'happy' if speaker(t)=='B' else 'shy'),wing=1. if fin else wa(t,.7))
+    B(c,770,1185,4.9,t,pop=pr(t,s(8)+.1,.4),mood='calm' if t<s(9)-.1 else ('surprised' if fin else 'happy' if speaker(t)=='B' else 'shy'),wing=1. if fin else wa(t,.7))
 def sc13(c,t,u):
-    lay(c,cached('close',b_close),1+.05*u); B(c,690,1190,5.2,t,mood='happy' if t<s(14) else 'shy',wing=1. if t<s(14) else .1)
+    lay(c,cached('close',b_close),1+.05*u); B(c,700,1195,6.9,t,mood='happy' if t<s(14) else 'shy',wing=1. if t<s(14) else .1)
     x=lerp(-260,240,back(pr(t,s(14)-.12,.35))); 
     if t>s(14)-.15: G(c,x,1200,5.2,t,mood='angry',arm=2.2+.5*math.sin(t*13),lean=.10)
 def sc15(c,t,u):  # la chaussette
@@ -161,28 +162,28 @@ def sc15(c,t,u):  # la chaussette
     if k16:
         for k in range(12): a=k*math.pi/6-t*.5; spark(c,sx+math.cos(a)*(235 if not k17 else 160),sy+math.sin(a)*(235 if not k17 else 160),22+9*math.sin(t*6+k))
     c.save(); c.translate(sx-15*ss,sy); c.rotate(.12*math.sin(t*3)); sock(c,ss*max(.01,p),0); c.restore()
-    G(c,290,1185,4.4,t,arm=2.7 if k16 and not k17 else .35,mood='joy' if k16 else 'calm',look=(1,-3) if not k16 else (2,-1)); B(c,790,1185,4.2,t,mood='happy' if k17 else ('shy' if not k16 else 'surprised'),wing=wa(t,.8),look=(-2,-3))
+    G(c,290,1185,4.4,t,arm=2.7 if k16 and not k17 else .35,mood='joy' if k16 else 'calm',look=(1,-3) if not k16 else (2,-1)); B(c,700,1190,4.7,t,mood='happy' if k17 else ('shy' if not k16 else 'surprised'),wing=wa(t,.8),look=(-2,-3))
 def sc18(c,t,u):  # statue
     lay(c,cached('city',b_city),1+.05*u); on=eio(pr(t,wd(18,'statue')-.5,1.1))
     c.save(); c.translate(600,1105); c.scale(1.28,1.28); glow(c,0,-260,520,P['or'],.5*on); statue(c,t,on); c.restore()
     cous=t>wd(18,'cousin')-.5
-    G(c,235,1200,4.2,t,arm=2.5 if not cous else 1.5,mood='joy' if not cous else 'smug'); B(c,885,1200,3.6,t,mood='happy' if not cous else 'doubt',wing=.8*(not cous))
+    G(c,235,1200,4.2,t,arm=2.5 if not cous else 1.5,mood='joy' if not cous else 'smug'); B(c,850,1205,4.3,t,mood='happy' if not cous else 'doubt',wing=.8*(not cous))
 def sc19(c,t,u):
     g0=wd(19,'peur')-.15
-    if t<g0: lay(c,cached('close',b_close),1+.05*u); B(c,540,1270,7.4,t,pile=False,mood='doubt',look=(-3,1)); return
+    if t<g0: lay(c,cached('close',b_close),1+.05*u); B(c,530,1250,11.5,t,mood='doubt',look=(-3,1)); return
     lay(c,cached('room',b_room),1+.03*u); p=pr(t,g0,.12); x=lerp(1300,700,eo(pr(t,g0,.9)))
     c.save(); c.translate(x,1215); c.scale(-1.25,1.25); vacuum(c,t); c.restore()
     c.save(); c.translate(3*math.sin(t*60),0); G(c,235,1190,4.4,t,mood='surprised',look=(3,0),arm=2.9+.15*math.sin(t*40),lean=-.12); c.restore()
     for k in range(4): a=-2.4+k*.35; c.move_to(235+190*math.cos(a),800+190*math.sin(a)); c.line_to(235+240*math.cos(a),800+240*math.sin(a)); line(c,WH,9)
 def sc20(c,t,u):
-    lay(c,cached('close',b_close),1+.05*u); G(c,330,1290,6.2,t,mood='angry',arm=1.9+.7*math.sin(t*12),lean=.04); B(c,815,1290,5.0,t,mood='happy',wing=.35+.2*math.sin(t*16))
+    lay(c,cached('close',b_close),1+.05*u); G(c,330,1290,6.2,t,mood='angry',arm=1.9+.7*math.sin(t*12),lean=.04); B(c,790,1300,6.6,t,mood='happy',wing=.35+.2*math.sin(t*16))
 def sc21(c,t,u):
     duo_bg(c,t,u); last=t>=s(22)-.05
     p=back(pr(t,wd(21,'chaussettes')-.15,.4)); 
-    if p>.01: c.save(); c.translate(520,570); glow(c,0,-20,260,GLD,.5); c.rotate(.14*math.sin(t*3.5)); sock(c,.85*p); c.restore()
+    if p>.01: c.save(); c.translate(530,560); glow(c,0,-20,260,GLD,.5); c.rotate(.14*math.sin(t*3.5)); sock(c,.85*p); c.restore()
     if last: # deux yeux géants derrière les maisons
         q=eo(pr(t,s(22)+.1,.5))
-    G(c,270,1185,4.7,t,mood='joy' if not last else 'smug',arm=.35 if not last else 2.1+.3*math.sin(t*6)); B(c,800,1185,4.5,t,mood='happy' if not last else 'shy',wing=1. if not last else .2,look=(0,0))
+    G(c,270,1185,4.7,t,mood='joy' if not last else 'smug',arm=.35 if not last else 2.1+.3*math.sin(t*6)); gift(c,760,1200,1.75,P['rouge'],GLD); B(c,760,1040,4.8,t,mood='happy' if not last else 'shy',wing=1. if not last else .2,look=(0,0))
 SC=[(0,sc0),(s(1)-.12,sc1),(s(2)-.1,sc2),(s(3)-.12,sc3),(s(4)-.1,sc4),(s(6)-.06,sc6),(s(8)-.12,sc8),(s(13)-.2,sc13),(s(15)-.2,sc15),(s(18)-.15,sc18),(s(19)-.25,sc19),(s(20)-.12,sc20),(s(21)-.22,sc21)]
 HARD={5,10,11}   # coupes franches (rythme comique)
 # ---------- texte
@@ -198,11 +199,11 @@ def big(c,txt,cx,y,z,col,t,t0,t1,pop=.3,rot=-.03):
     c.append_path(pa); c.set_source_rgba(*NAVY,a); c.set_line_width(z*.19); c.set_line_join(1); c.stroke_preserve(); g=cairo.LinearGradient(0,-z*.4,0,z*.4); g.add_color_stop_rgba(0,*[min(1,v+.14) for v in col],a); g.add_color_stop_rgba(1,*col,a); c.set_source(g); c.fill(); c.restore()
 def titles(c,t):
     Y=(1,.80,.45); R=(.95,.42,.50); X=510
-    big(c,"ATTENDS !",X,265,150,Y,t,s(0)-.1,wd(0,'noël')-.1); big(c,"UN CHAT GÉANT",X,250,125,Y,t,wd(0,'chat')-.1,SC[1][0])
+    big(c,"ATTENDS…",X,265,150,Y,t,s(0)-.1,wd(0,'noël')-.1); big(c,"UN CHAT GÉANT",X,250,125,Y,t,wd(0,'chat')-.1,SC[1][0])
     big(c,"EN ISLANDE",X,235,130,Y,t,wd(2,'islande')-.1,SC[3][0])
     big(c,"OH !",X,300,190,Y,t,wd(3,'oh')-.05,wd(3,'vraie')-.1); big(c,"UNE VRAIE LÉGENDE",X,300,100,Y,t,wd(3,'vraie')-.05,SC[4][0])
-    big(c,"MIAOU !",X,240,170,R,t,s(4)-.02,wd(4,"immense")-.35); big(c,"LE CHAT DE NOËL",X,220,105,Y,t,wd(4,"immense")-.3,s(5)-.1)
-    big(c,"HÉ !",X,320,230,R,t,s(6)-.05,s(7)-.1)
+    big(c,"MIAOU.",X,240,170,R,t,s(4)-.02,wd(4,"immense")-.35); big(c,"LE CHAT DE NOËL",X,220,105,Y,t,wd(4,"immense")-.3,s(5)-.1)
+    big(c,"HÉ.",X,320,230,R,t,s(6)-.05,s(7)-.1)
     big(c,"IL MANGE TOUS CEUX",X,250,90,WH,t,wd(8,'mange')-.1,s(9)-.1); big(c,"QUI N'ONT PAS REÇU…",X,370,90,Y,t,wd(8,'reçu')-.5,s(9)-.1)
     big(c,"DES VÊTEMENTS NEUFS !",X,290,90,Y,t,wd(12,'vêtements')-.05,SC[7][0])
     a0=wd(13,'abonner')-.3; p=pr(t,a0,.3); a=1-pr(t,s(14)+.8,.2)
@@ -210,7 +211,7 @@ def titles(c,t):
         b=back(p)*(1+.03*math.sin(t*7)); c.save(); c.translate(X,370); c.scale(b,b); rrect(c,-300,-74,600,148,74); c.set_source_rgba(*P['rouge'],a); c.fill_preserve(); c.set_source_rgba(*NAVY,a); c.set_line_width(12); c.stroke(); font(c,92); w=c.text_extents("ABONNE-TOI")[4]; c.move_to(-w/2,32); c.set_source_rgba(1,1,1,a); c.show_text("ABONNE-TOI"); c.restore()
     big(c,"ÇA TE SAUVE LA VIE !",X,255,100,Y,t,wd(16,'sauvent')-.15,s(17)-.05); big(c,"MÊME UNE TOUTE PETITE",X,255,84,Y,t,wd(17,'même')-.05,SC[9][0])
     big(c,"REYKJAVIK",X,255,140,Y,t,wd(18,'reykjavik')-.1,wd(18,'classe')-.3); big(c,"C'EST MON COUSIN",X,255,105,Y,t,wd(18,'cousin')-.4,SC[10][0])
-    big(c,"TU AS DÉJÀ REÇU",X,265,100,WH,t,wd(21,'déjà')-.2,s(22)+.0); big(c,"DES CHAUSSETTES ?",X,390,110,Y,t,wd(21,'chaussettes')-.1,s(22)); big(c,"DIS OUI !",X,300,190,Y,t,s(22)-.02,wd(22,"miaou")-.02); big(c,"MIAOU !",X,300,180,R,t,wd(22,"miaou")-.02,DUR+9)
+    big(c,"TU AS DÉJÀ REÇU",X,265,100,WH,t,wd(21,'déjà')-.2,s(22)+.0); big(c,"DES CHAUSSETTES ?",X,390,110,Y,t,wd(21,'chaussettes')-.1,s(22)); big(c,"DIS OUI.",X,300,190,Y,t,s(22)-.02,wd(22,"miaou")-.02); big(c,"MIAOU.",X,300,180,R,t,wd(22,"miaou")-.02,DUR+9)
 CH=[]
 for l in L:
     cur=[]; n_=0

@@ -1,7 +1,7 @@
 [
 [
 "G",
-"Attends, attends, attends ! À Noël, il y a un chat géant qui dévore les gens !",
+"Attends, attends… À Noël, il y a un chat géant qui dévore les gens.",
 null,
 0
 ],
@@ -13,7 +13,7 @@ null,
 ],
 [
 "G",
-"Pas du tout ! Ça se passe en Islande, et il s'appelle le Chat de Noël !",
+"Pas du tout. Ça se passe en Islande, et il s'appelle le Chat de Noël.",
 null,
 0.08
 ],
@@ -25,7 +25,7 @@ null,
 ],
 [
 "G",
-"Miaou ! Je le savais ! Il est immense, il a des yeux qui brillent, et il rôde dans la neige…",
+"Miaou. Je le savais. Il est immense, il a des yeux qui brillent, et il rôde dans la neige…",
 null,
 0.1
 ],
@@ -37,7 +37,7 @@ null,
 ],
 [
 "G",
-"Hé ! C'est moi qui raconte !",
+"Hé. C'est moi qui raconte.",
 null,
 -0.05
 ],
@@ -61,8 +61,8 @@ null,
 ],
 [
 "G",
-"Non !",
-null,
+"Non.",
+"Non.",
 0.1
 ],
 [
@@ -73,7 +73,7 @@ null,
 ],
 [
 "G",
-"Mais non ! Des vêtements neufs !",
+"Mais non. Des vêtements neufs.",
 null,
 0.1
 ],
@@ -85,8 +85,8 @@ null,
 ],
 [
 "G",
-"Biscotte ! C'était le moment du suspense !",
-null,
+"Pimousse… c'était le moment du suspense.",
+"Pimousse, c'était le moment du suspense.",
 0.1
 ],
 [
@@ -97,7 +97,7 @@ null,
 ],
 [
 "G",
-"Elles te sauvent la vie !",
+"Elles te sauvent la vie.",
 null,
 0.15
 ],
@@ -109,8 +109,8 @@ null,
 ],
 [
 "G",
-"Aujourd'hui, à Reykjavik, il a même sa statue géante, toute illuminée ! La classe ! C'est mon cousin.",
-"Aujourd'hui, à Rékiavik, il a même sa statue géante, toute illuminée ! La classe ! C'est mon cousin.",
+"Aujourd'hui, à Reykjavik, il a même sa statue géante, toute illuminée. La classe. C'est mon cousin.",
+"Aujourd'hui, à Rékiavik, il a même sa statue géante, toute illuminée. La classe. C'est mon cousin.",
 0.25
 ],
 [
@@ -121,7 +121,7 @@ null,
 ],
 [
 "G",
-"On avait dit qu'on n'en parlait pas !",
+"On avait dit qu'on n'en parlait pas.",
 null,
 0.3
 ],
@@ -133,7 +133,7 @@ null,
 ],
 [
 "G",
-"Dis oui ! C'est pour ta sécurité. Miaou !",
+"Dis oui. C'est pour ta sécurité. Miaou.",
 null,
 0.25
 ]

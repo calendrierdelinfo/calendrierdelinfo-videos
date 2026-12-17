@@ -11,4 +11,4 @@
 | 11 | 15 déc. 18h | Le Père Noël suivi en direct (NORAD, 1955) — NOUVEAU FORMAT chat cartoon PRO, 64 s | programmée |
 | 12 | 16 déc. 18h | Jingle Bells, première chanson jouée dans l'espace (Gemini 6, 1965) | publiée |
 | 13 | 17 déc. 18h | Le navire fantôme Carroll A. Deering, 1921 (pixel art) | publiée |
-| 14 | 18 déc. 18h | Le Chat de Noël islandais (Jólakötturinn) — PREMIER ÉPISODE DU DUO Gustave & Biscotte, 71 s | programmée |
+| 14 | 18 déc. 18h | Le Chat de Noël islandais (Jólakötturinn) — PREMIER ÉPISODE DU DUO Gustave & Pimousse, 71 s | programmée |

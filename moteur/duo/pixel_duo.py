@@ -12,9 +12,9 @@ def pixelise(dessine,tram=.07):
     a=np.frombuffer(S.get_data(),np.uint8).reshape(320,180,4)[...,2::-1]/255.; a=np.clip(a+(np.tile(_B,(80,45))*tram)[...,None],0,1)
     q=(a*31+.5).astype(int); o=(PAL[LUT[q[...,0],q[...,1],q[...,2]]]*255).astype(np.uint8); return np.repeat(np.repeat(o,6,0),6,1)
 if __name__=="__main__":
-    from decor import *; from horror_cat import GH; from PIL import Image
+    from decor import *; from horror_cat import GH; from pimousse import PI; from PIL import Image
     P_=HORREUR
     def sc(c):
         g=cairo.RadialGradient(420,900,40,540,900,1250); g.add_color_stop_rgb(0,*P_['braise']); g.add_color_stop_rgb(.3,*P_['brique']); g.add_color_stop_rgb(.6,*P_['prune']); g.add_color_stop_rgb(1,*P_['nuit']); c.set_source(g); c.paint()
-        c.rectangle(0,1175,1080,800); fillc(c,P_['prune']); GH(c,300,1190,4.6,t=.4,mouth=.4,mood='worried',arm=1.2,lantern=True); BI(c,780,1190,4.4,t=.4,hat='bougie',mood='surprised',mouth=.5)
+        c.rectangle(0,1175,1080,800); fillc(c,P_['prune']); GH(c,300,1190,4.6,t=.4,mouth=.4,mood='worried',arm=1.2,lantern=True); PI(c,770,1200,5.6,t=.4,tenue='horreur',mood='surprised',mouth=.5)
     Image.fromarray(pixelise(sc)).save('px.png')

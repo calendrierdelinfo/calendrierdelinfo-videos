@@ -5,8 +5,8 @@ from qwen_tts import Qwen3TTSModel
 from transformers import logging; logging.set_verbosity_error()
 torch.set_num_threads(2)
 D=os.path.dirname(os.path.abspath(__file__))
-REF={"G":("voix_ref/gustave.wav","Hé, attends, attends ! Écoute bien, parce que cette histoire est complètement dingue ! Moi, je sais tout, absolument tout. Quoi ? Mais non, j'ai pas peur du tout !"),
-"B":("voix_ref/biscotte.wav","Euh… tu es sûr de ça ? Parce que moi, j'ai lu tout le contraire ! Oh là là, mais c'est génial ! Bon, d'accord, vas-y, raconte la suite.")}
+REF={"G":("voix_ref/gustave.wav","Miaou. Écoute bien, parce que cette histoire, je la connais par cœur. Évidemment. Je sais tout, moi. Peur ? Non. Les chats n'ont jamais peur."),
+"B":("voix_ref/pimousse.wav","Euh… tu es sûr de ça ? Parce que moi, j'ai lu tout le contraire ! Oh là là, mais c'est génial ! Bon, d'accord, vas-y, raconte la suite.")}
 m=Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base",device_map="cpu",dtype=torch.bfloat16)
 P={k:m.create_voice_clone_prompt(ref_audio=f"{D}/{a}",ref_text=t) for k,(a,t) in REF.items()}
 out,seed=sys.argv[2],int(sys.argv[3]); os.makedirs(out,exist_ok=True); lib=ctypes.CDLL("libc.so.6"); k=0
