@@ -1,7 +1,7 @@
 """réécoute les essais et garde le meilleur : voix_tri.py script.json rep [final]"""
 import sys,json,os,glob,re,difflib,unicodedata,shutil,numpy as np,librosa,soundfile as sf
 from faster_whisper import WhisperModel
-asr=WhisperModel('small',device='cpu',compute_type='int8'); TGT={"G":235,"B":390}; out=sys.argv[2]; fin=len(sys.argv)>3
+asr=WhisperModel('small',device='cpu',compute_type='int8'); TGT={"G":140,"B":390}; out=sys.argv[2]; fin=len(sys.argv)>3
 def n(x): x=unicodedata.normalize("NFD",x.lower()); return re.sub(r"[^a-z0-9]","","".join(c for c in x if unicodedata.category(c)!="Mn"))
 for i,(who,txt,tts,_) in enumerate(json.load(open(sys.argv[1]))):
     f=f"{out}/{i:02d}.wav"; best=None

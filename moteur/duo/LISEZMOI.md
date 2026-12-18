@@ -37,4 +37,4 @@ GN : calm joy happy surprised smug angry. GH (horreur) : calm worried scared mys
 `pixel_duo.py` : `pixelise(dessine)` rend une scène cairo 1080x1920 en vrai pixel art (palette HORREUR). Gustave = GH, Pimousse = PI(tenue='horreur'). Voir `personnages_horreur.png`. Textes en police pixel (moteur/fonts).
 
 ## Contrôle de la voix de Gustave
-Hauteur médiane ~200-270 Hz, débit calme. Si une réplique sonne criée ou plus forte que les autres, la refaire.
+Voix choisie par Maréva le 18 déc. (« voix 15, posé et taquin ») : voix naturelle de jeune homme, hauteur médiane ~120-170 Hz, débit calme, jamais modifiée après coup (pas de changement de hauteur : effet robot). Si une réplique sonne criée ou plus forte que les autres, la refaire.
